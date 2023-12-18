@@ -1,0 +1,17 @@
+/* footer.component.css */
+
+/* footer.component.css */
+
+.footer-container {
+    margin-top: 20px; /* Adjust the margin as needed */
+  }
+  
+.footer {
+    background-color: #f8f9fa; /* Change to your preferred background color */
+    padding: 5px 0;
+    text-align: center;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+  }
+  

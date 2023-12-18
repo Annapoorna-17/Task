@@ -1,0 +1,63 @@
+<app-topbar></app-topbar>
+<app-sidebar></app-sidebar>
+
+<div class="search-container">
+    <select [(ngModel)]="selectedOption">
+      <option *ngFor="let option of searchOptions" [value]="option">{{ option }}</option>
+    </select>
+    <div *ngIf="selectedOption === 'Date Range'">
+      <input type="date" [(ngModel)]="searchForm.value.startDate" placeholder="Start Date">
+      <span> - </span>
+      <input type="date" [(ngModel)]="searchForm.value.endDate" placeholder="End Date">
+    </div>
+    <input type="text" [(ngModel)]="searchForm.value.searchTerm" *ngIf="selectedOption !== 'Date Range'" placeholder="Enter search term">
+    <button (click)="submitSearch()">Submit</button>
+  
+    <table *ngIf="searchData.length > 0">
+        <!-- Table header -->
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>emp Id</th>
+            <th>First name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>Department</th>
+            <th>Joined Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <!-- Table body -->
+        <tbody>
+          <tr *ngFor="let item of searchData | slice:(currentPage - 1) * itemsPerPage : currentPage * itemsPerPage; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ item.employeeId }}</td>
+            <td>{{ item.firstName }}</td>
+            <td>{{ item.lastName }}</td>
+            <td>{{ item.email }}</td>
+            <td>{{ item.mobileNumber | number}}</td>
+            <td>{{ item.department.departmentName }}</td>
+            <td>{{ item.joinedDate | date }}</td>
+            <td>
+              <!-- Edit button linking to the update API -->
+              <button (click)="editRecord(item.employeeId)">Edit</button>
+              
+              <!-- Delete button linking to the delete API -->
+              <button (click)="deleteRecord(item.employeeId)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      
+  
+    <app-pagination
+      [currentPage]="currentPage"
+      [itemsPerPage]="itemsPerPage"
+      [totalItems]="searchData.length"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+  </div>
+
+  <app-footer></app-footer>
+  

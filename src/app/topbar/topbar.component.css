@@ -1,0 +1,29 @@
+/* navbar.component.css */
+
+.navbar-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #007bff;
+  color: white;
+  padding: 10px;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-brand img {
+  margin-right: 10px;
+}
+
+.navbar-text {
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.welcome-text {
+  margin-left: auto; 
+}

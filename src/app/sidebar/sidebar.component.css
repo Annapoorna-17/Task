@@ -1,0 +1,40 @@
+/* sidebar.component.css */
+
+.sidebar {
+    height: 100%;
+    background-color: #343a40; /* Change to your preferred background color */
+    color: white;
+    padding: 15px;
+  }
+  
+  /* sidebar.component.css */
+
+.sidebar-container {
+    height: calc(100vh - 56px); /* Adjust for the height of the navbar */
+    overflow-y: auto; /* Add scrollbar if content exceeds container height */
+    padding-right: 15px; /* Add padding for scrollbar */
+  }
+  
+  .employee-list h5 {
+    color: #adb5bd;
+  }
+  
+  .employee-list a {
+    color: white;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+  }
+  
+  .employee-list a:hover {
+    text-decoration: underline;
+  }
+  
+  .logout a {
+    color: #dc3545; /* Change to your preferred color for logout link */
+    text-decoration: none;
+  }
+  
+  .logout a:hover {
+    text-decoration: underline;
+  }
