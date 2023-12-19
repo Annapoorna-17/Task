@@ -1,61 +1,69 @@
-// api.service.ts
+// employee.service.ts
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { AuthenticationService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ApiService {
-  private apiUrl = 'http://localhost:3050/api'; 
+export class EmployeeService {
+  private baseUrl = 'http://localhost:3050/api/employee';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private authService: AuthenticationService) {}
 
-  employeeRegister(employee: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee`;
-    return this.http.post(endpoint, employee);
+  private addAuthorizationHeader(): { headers: { Authorization: string } } {
+    const token = localStorage.getItem('token');
+    return {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    };
   }
 
-  // GET /employee
-  getAllEmployees(): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee`;
-    return this.http.get(endpoint);
+  getAllEmployees(): Observable<any[]> {
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any[]>(`${this.baseUrl}`, options);
   }
 
-  // GET /employee/{id}
   getEmployeeById(id: number): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee/${id}`;
-    return this.http.get(endpoint);
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any>(`${this.baseUrl}/${id}`, options);
   }
 
-  // GET /employee/firstname/{firstName}
   getEmployeeByFirstName(firstName: string): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee/firstname/${firstName}`;
-    return this.http.get(endpoint);
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any>(`${this.baseUrl}/firstname/${firstName}`, options);
   }
 
-  // GET /employee/lastname/{lastName}
   getEmployeeByLastName(lastName: string): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee/lastname/${lastName}`;
-    return this.http.get(endpoint);
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any>(`${this.baseUrl}/lastname/${lastName}`, options);
   }
 
-  // GET /employee/email/{email}
   getEmployeeByEmail(email: string): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee/email/${email}`;
-    return this.http.get(endpoint);
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any>(`${this.baseUrl}/email/${email}`, options);
   }
 
-  // PUT /employee/update
   updateEmployee(employee: any): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee/update`;
-    return this.http.put(endpoint, employee);
+    const options = this.addAuthorizationHeader();
+    return this.http.put<any>(`${this.baseUrl}/update`, employee, options);
   }
 
-  // DELETE /employee/delete/{id}
-  deleteEmployee(id: number): Observable<any> {
-    const endpoint = `${this.apiUrl}/employee/delete/${id}`;
-    return this.http.delete(endpoint);
+  deleteEmployee(id: number): Observable<void> {
+    const options = this.addAuthorizationHeader();
+    return this.http.delete<void>(`${this.baseUrl}/delete/${id}`, options);
+  }
+
+  findByDateOfJoining(date: string): Observable<any[]> {
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any[]>(`${this.baseUrl}/date-of-joining/${date}`, options);
+  }
+
+  findAllByDateOfJoiningBetween(startDate: string, endDate: string): Observable<any[]> {
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any[]>(`${this.baseUrl}/date-of-joining-between/${startDate}/${endDate}`, options);
   }
 }

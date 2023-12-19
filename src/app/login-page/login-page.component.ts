@@ -19,7 +19,7 @@ export class LoginPageComponent {
 
   onSubmit() {
     if (this.loginForm.valid) {
-      // Add logic to handle login functionality
+    
       console.log('Login details:', this.loginForm.value);
     }
   }

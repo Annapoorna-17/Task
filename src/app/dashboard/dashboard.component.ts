@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ApiService } from '../api/api.service';
+import { EmployeeService } from '../api/api.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 
 @Component({
@@ -27,7 +27,7 @@ export class DashboardComponent implements OnInit {
   currentPage: number = 1;
   itemsPerPage: number = 10;
 
-  constructor(private apiService: ApiService) { }
+  constructor(private apiService: EmployeeService) { }
 
   ngOnInit() {
     this.initializeForm();

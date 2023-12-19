@@ -1,33 +1,47 @@
+// forgot-password.component.ts
+
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthenticationService } from '../api/auth.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ResetPasswordRequest } from '../exports/constants';
 
 @Component({
-  selector: 'app-new-password-page',
+  selector: 'app-new-password',
   templateUrl: './new-password-page.component.html',
   styleUrls: ['./new-password-page.component.css']
 })
-export class NewPasswordPageComponent{
-  resetPasswordForm: FormGroup;
+export class NewPasswordComponent implements OnInit {
+  resetForm!: FormGroup;
 
-  constructor(private fb: FormBuilder) {
-    this.resetPasswordForm = this.fb.group({
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required]]
-    }, { validators: this.passwordMatchValidator });
+  constructor(private route: ActivatedRoute, private fb: FormBuilder, private authService: AuthenticationService) {}
+
+  ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      const token = params['token'];
+      this.initForm(token);
+    });
   }
 
-  passwordMatchValidator(formGroup: FormGroup) {
-    const password = formGroup.get('newPassword')!.value;
-    const confirmPassword = formGroup.get('confirmPassword')!.value;
-
-    return password === confirmPassword ? null : { mismatch: true };
+  private initForm(token: string) {
+    this.resetForm = this.fb.group({
+      token: [token, Validators.required],
+      password: ['', Validators.required],
+      confirmPassword: ['', Validators.required]
+    });
   }
 
   onSubmit() {
-    if (this.resetPasswordForm.valid) {
-      // Add logic to handle reset password functionality
-      console.log('New Password:', this.resetPasswordForm.value.newPassword);
+    if (this.resetForm.valid) {
+      const resetRequest: ResetPasswordRequest = this.resetForm.value;
+      this.authService.resetPassword(resetRequest).subscribe(
+        response => {
+          // Handle success
+        },
+        error => {
+          // Handle error
+        }
+      );
     }
+  }
 }
-
-} 

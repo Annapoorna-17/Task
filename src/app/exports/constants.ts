@@ -14,3 +14,21 @@ export interface Department{
     departmentName:String
 }
 
+export interface AuthResponse {
+    accessToken: string;
+    refreshToken: string;
+  }
+export interface AuthRequest{
+    email:String,
+    password:String
+}
+export interface ForgetPasswordRequest{
+    email:String
+}
+export interface ResetPasswordRequest{
+    token:String,
+    password:String,
+    confirmPassword:String
+
+}  
+

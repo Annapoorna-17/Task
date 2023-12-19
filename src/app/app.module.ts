@@ -10,18 +10,20 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { TokenInterceptor } from './api/token.interceptor';
 import { LoginPageComponent } from './login-page/login-page.component';
 import { SignupPageComponent } from './signup-page/signup-page.component';
 import { ForgotPasswordPageComponent } from './forgot-password-page/forgot-password-page.component';
-import { NewPasswordPageComponent } from './new-password-page/new-password-page.component';
-import { TopbarComponent } from './topbar/topbar.component';
-import { SidebarComponent } from './sidebar/sidebar.component';
+import { PaginationComponent } from './pagination/pagination.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
 import { FooterComponent } from './footer/footer.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { TopbarComponent } from './topbar/topbar.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { DashboardComponent } from './dashboard/dashboard.component';
-import { PaginationComponent } from './pagination/pagination.component';
-import { HttpClientModule } from '@angular/common/http';
+import { NewPasswordComponent } from './new-password-page/new-password-page.component';
 
 @NgModule({
   declarations: [
@@ -29,12 +31,12 @@ import { HttpClientModule } from '@angular/common/http';
     LoginPageComponent,
     SignupPageComponent,
     ForgotPasswordPageComponent,
-    NewPasswordPageComponent,
+    NewPasswordComponent,
     TopbarComponent,
     SidebarComponent,
     FooterComponent,
     DashboardComponent,
-    PaginationComponent
+    PaginationComponent,
   ],
   imports: [
     BrowserModule,
@@ -51,7 +53,7 @@ import { HttpClientModule } from '@angular/common/http';
     BrowserAnimationsModule,
     HttpClientModule
   ],
-  providers: [],
+  providers: [ {provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true} ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
