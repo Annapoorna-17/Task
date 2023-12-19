@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-
+import { AuthenticationService } from '../api/auth.service';
+import { AuthRequest, AuthResponse } from '../exports/constants'; 
 
 @Component({
   selector: 'app-login-page',
@@ -10,7 +11,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 export class LoginPageComponent {
   loginForm: FormGroup;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private authService: AuthenticationService) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
@@ -19,8 +20,33 @@ export class LoginPageComponent {
 
   onSubmit() {
     if (this.loginForm.valid) {
-    
-      console.log('Login details:', this.loginForm.value);
+      const { email, password } = this.loginForm.value;
+
+      // Create an AuthRequest object
+      const authRequest: AuthRequest = {
+        email,
+        password
+      };
+
+      // Call the login API
+      this.authService.login(authRequest).subscribe(
+        (response: AuthResponse) => {
+          // Handle the successful login response
+          console.log('Login successful:', response);
+
+          // Access the values from the AuthResponse
+          const accessToken = response.accessToken;
+          const refreshToken = response.refreshToken;
+          
+
+          // You can store tokens, redirect, or perform other actions here
+        },
+        (error) => {
+          // Handle the login error
+          console.error('Login error:', error);
+          // You can show an error message or perform other error handling
+        }
+      );
     }
   }
 }

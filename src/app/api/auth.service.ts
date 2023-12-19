@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { AuthResponse, ResetPasswordRequest } from '../exports/constants';
+import { AuthResponse, ForgetPasswordRequest, ResetPasswordRequest } from '../exports/constants';
 
 
 
@@ -22,10 +22,11 @@ export class AuthenticationService {
   }
 
   login(credentials: any): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/login`, credentials).pipe(
-      tap((response : AuthResponse) => {
+    return this.http.post<any>(`${this.baseUrl}/login`, credentials).pipe(
+      tap((response: any) => {
+        const authResponse: AuthResponse = response; // Extract AuthResponse from the HTTP response
         // Store the token securely (e.g., in local storage)
-        localStorage.setItem('token', response.accessToken);
+        localStorage.setItem('token', authResponse.accessToken);
         this.isAuthenticatedSubject.next(true);
       })
     );
@@ -39,6 +40,10 @@ export class AuthenticationService {
         this.isAuthenticatedSubject.next(false);
       })
     );
+  }
+  forgotPassword(email: string): Observable<any> {
+    const params = { email };
+    return this.http.post(`${this.baseUrl}/forgotPassword`, params);
   }
 
   resetPassword(resetRequest: ResetPasswordRequest): Observable<any> {
