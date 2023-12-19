@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { AuthResponse, ForgetPasswordRequest, ResetPasswordRequest } from '../exports/constants';
+import { AuthResponse, Employee, ForgetPasswordRequest, ResetPasswordRequest } from '../exports/constants';
 
 
 
@@ -19,6 +19,10 @@ export class AuthenticationService {
 
   private hasToken(): boolean {
     return !!localStorage.getItem('token');
+  }
+
+  register(employee: Employee): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/register`, employee);
   }
 
   login(credentials: any): Observable<AuthResponse> {
@@ -55,4 +59,7 @@ export class AuthenticationService {
   isAuthenticated(): boolean {
     return this.isAuthenticatedSubject.value;
   }
+  getIsAuthenticatedSubject(): BehaviorSubject<boolean> {
+    return this.isAuthenticatedSubject;
+}
 }

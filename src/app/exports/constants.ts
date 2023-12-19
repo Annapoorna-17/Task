@@ -11,6 +11,7 @@ export interface Employee{
 }
 
 export interface Department{
+    departmentId:Number
     departmentName:String
 }
 

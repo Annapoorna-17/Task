@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { EmployeeService } from '../api/api.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Employee } from '../exports/constants';
 
 @Component({
   selector: 'app-dashboard',
@@ -8,6 +9,23 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
+  employees: Employee[] = []; 
+
+
+  onNavigateToEmployeeList() {
+      this.fetchEmployees();
+  }
+
+  fetchEmployees() {
+      this.apiService.getAllEmployees().subscribe(
+          (data) => {
+              this.employees = data;
+          },
+          (error) => {
+              console.error('Error fetching employees:', error);
+          }
+      );
+  }
   searchOptions: string[] = [
     'Employee ID',
     'Email',

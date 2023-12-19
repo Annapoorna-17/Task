@@ -12,7 +12,7 @@ import { ResetPasswordRequest } from '../exports/constants';
   styleUrls: ['./new-password-page.component.css']
 })
 export class NewPasswordComponent implements OnInit {
-  resetForm!: FormGroup;
+  resetPasswordForm!: FormGroup;
 
   constructor(private route: ActivatedRoute, private fb: FormBuilder, private authService: AuthenticationService) {}
 
@@ -24,7 +24,7 @@ export class NewPasswordComponent implements OnInit {
   }
 
   private initForm(token: string) {
-    this.resetForm = this.fb.group({
+    this.resetPasswordForm = this.fb.group({
       token: [token, Validators.required],
       password: ['', Validators.required],
       confirmPassword: ['', Validators.required]
@@ -32,8 +32,8 @@ export class NewPasswordComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.resetForm.valid) {
-      const resetRequest: ResetPasswordRequest = this.resetForm.value;
+    if (this.resetPasswordForm.valid) {
+      const resetRequest: ResetPasswordRequest = this.resetPasswordForm.value;
       this.authService.resetPassword(resetRequest).subscribe(
         response => {
           // Handle success

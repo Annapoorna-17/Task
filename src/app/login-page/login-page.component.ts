@@ -37,7 +37,7 @@ export class LoginPageComponent {
           // Access the values from the AuthResponse
           const accessToken = response.accessToken;
           const refreshToken = response.refreshToken;
-          
+          console.log(localStorage.getItem('token'));
 
           // You can store tokens, redirect, or perform other actions here
         },
