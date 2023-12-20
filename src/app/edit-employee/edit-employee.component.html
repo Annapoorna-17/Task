@@ -1,0 +1,87 @@
+<!-- employee-edit.component.html -->
+
+<div class="container">
+    <h2>Edit Employee</h2>
+    <form [formGroup]="editForm" (ngSubmit)="onSubmit()">
+      <!-- First Name -->
+      <div class="form-group">
+        <label for="firstName">First Name:</label>
+        <input type="text" formControlName="firstName" />
+        <div *ngIf="editForm.get('firstName')!.hasError('required') && editForm.get('firstName')!.touched" class="alert alert-danger mt-1">
+          First Name is required.
+        </div>
+      </div>
+  
+      <!-- Last Name -->
+      <div class="form-group">
+        <label for="lastName">Last Name:</label>
+        <input type="text" formControlName="lastName" />
+        <div *ngIf="editForm.get('lastName')!.hasError('required') && editForm.get('lastName')!.touched" class="alert alert-danger mt-1">
+          Last Name is required.
+        </div>
+      </div>
+  
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="text" formControlName="email" [disabled]="true" />
+        <div *ngIf="editForm.get('email')!.hasError('required') && editForm.get('email')!.touched" class="alert alert-danger mt-1">
+          Email is required.
+        </div>
+        <div *ngIf="editForm.get('email')!.hasError('email') && editForm.get('email')!.touched" class="alert alert-danger mt-1">
+          Please enter a valid email address.
+        </div>
+      </div>
+  
+      <!-- Mobile Number -->
+      <div class="form-group">
+        <label for="mobileNumber">Mobile Number:</label>
+        <input type="number" formControlName="mobileNumber" />
+        <div *ngIf="editForm.get('mobileNumber')!.hasError('required') && editForm.get('mobileNumber')!.touched" class="alert alert-danger mt-1">
+          Mobile Number is required.
+        </div>
+      </div>
+  
+      <!-- Date of Birth -->
+      <div class="form-group">
+        <label for="dateOfBirth">Date of Birth:</label>
+        <input type="text" formControlName="dateOfBirth" [disabled]="true" />
+        <div *ngIf="editForm.get('dateOfBirth')!.hasError('required') && editForm.get('dateOfBirth')!.touched" class="alert alert-danger mt-1">
+          Date of Birth is required.
+        </div>
+      </div>
+  
+      <!-- Date of Joining -->
+      <div class="form-group">
+        <label for="dateOfJoining">Date of Joining:</label>
+        <input type="text" formControlName="dateOfJoining" [disabled]="true" />
+        <div *ngIf="editForm.get('dateOfJoining')!.hasError('required') && editForm.get('dateOfJoining')!.touched" class="alert alert-danger mt-1">
+          Date of Joining is required.
+        </div>
+      </div>
+  
+      <!-- Department -->
+      <div class="form-group">
+        <label for="department">Department:</label>
+        <select formControlName="department" [disabled]="true">
+          <option *ngFor="let dept of departments" [value]="dept">{{ dept.departmentName }}</option>
+        </select>
+        <div *ngIf="editForm.get('department')!.hasError('required') && editForm.get('department')!.touched" class="alert alert-danger mt-1">
+          Department is required.
+        </div>
+      </div>
+  
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" formControlName="password" [disabled]="true" />
+        <div *ngIf="editForm.get('password')!.hasError('required') && editForm.get('password')!.touched" class="alert alert-danger mt-1">
+          Password is required.
+        </div>
+      </div>
+
+  
+      <button type="submit" [disabled]="editForm.invalid">Submit</button>
+    </form>
+  </div>
+  

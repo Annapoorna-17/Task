@@ -1,0 +1,36 @@
+/* Updated CSS for center alignment and border */
+
+.container {
+    width: 50%;
+    margin: auto;
+    border: 1px solid #ccc;
+    padding: 20px;
+  }
+  
+  .form-group {
+    margin-bottom: 15px;
+  }
+  
+  .mat-form-field {
+    width: 75%;
+    box-sizing: border-box;
+  }
+  
+  .mat-datepicker-toggle {
+    top: 5px;
+  }
+  
+  input.mat-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+  }
+  
+  .mat-calendar {
+    width: 70px;
+  }
+  
+  .mat-datepicker-content .mat-datepicker-calendar .mat-calendar-body-cell-content {
+    color: #000;
+  }
+  

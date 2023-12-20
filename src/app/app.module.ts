@@ -24,6 +24,7 @@ import { TopbarComponent } from './topbar/topbar.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NewPasswordComponent } from './new-password-page/new-password-page.component';
+import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
 
 @NgModule({
   declarations: [
@@ -37,6 +38,7 @@ import { NewPasswordComponent } from './new-password-page/new-password-page.comp
     FooterComponent,
     DashboardComponent,
     PaginationComponent,
+    EditEmployeeComponent,
   ],
   imports: [
     BrowserModule,

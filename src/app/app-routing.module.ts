@@ -4,6 +4,8 @@ import { LoginPageComponent } from './login-page/login-page.component';
 import { SignupPageComponent } from './signup-page/signup-page.component';
 import { NewPasswordComponent } from './new-password-page/new-password-page.component';
 import { ForgotPasswordPageComponent } from './forgot-password-page/forgot-password-page.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
+import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
 
 // app-routing.module.ts
 
@@ -12,6 +14,8 @@ const routes: Routes = [
   { path: 'signup', component: SignupPageComponent },
   { path: 'forgot-password', component: ForgotPasswordPageComponent },
   { path: 'reset-password', component: NewPasswordComponent },
+  {path: 'dashboard',component: DashboardComponent},
+  {path:'edit',component:EditEmployeeComponent},
   { path: '', redirectTo: '/login', pathMatch: 'full' },
 ];
 

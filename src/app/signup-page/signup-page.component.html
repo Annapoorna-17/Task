@@ -70,26 +70,30 @@
         <!-- Date pickers for dateOfBirth and dateOfJoining -->
         <div class="form-group">
           <mat-form-field>
-            <input matInput [matDatepicker]="dobPicker" placeholder="Date of Birth" formControlName="dateOfBirth" />
+            <label for="dateOfBirth">Date Of Birth: </label>
+            <input [matDatepicker]="dobPicker" formControlName="dateOfBirth" />
             <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
             <mat-datepicker #dobPicker></mat-datepicker>
           </mat-form-field>
-          <div *ngIf="signupForm.get('dateOfBirth')!.hasError('required') && signupForm.get('dateOfBirth')!.touched" class="alert alert-danger mt-1">
+          <div *ngIf="signupForm.get('dateOfBirth')!.hasError('required') && signupForm.get('dateOfBirth')!.touched"
+            class="alert alert-danger mt-1">
             Date of Birth is required.
           </div>
         </div>
-  
+
         <div class="form-group">
           <mat-form-field>
-            <input matInput [matDatepicker]="dojPicker" placeholder="Date of Joining" formControlName="dateOfJoining" />
+            <label for="dateOfJoining">Date Of Joining: </label>
+            <input matInput [matDatepicker]="dojPicker"  formControlName="dateOfJoining" />
             <mat-datepicker-toggle matSuffix [for]="dojPicker"></mat-datepicker-toggle>
             <mat-datepicker #dojPicker></mat-datepicker>
           </mat-form-field>
-          <div *ngIf="signupForm.get('dateOfJoining')!.hasError('required') && signupForm.get('dateOfJoining')!.touched" class="alert alert-danger mt-1">
+          <div *ngIf="signupForm.get('dateOfJoining')!.hasError('required') && signupForm.get('dateOfJoining')!.touched"
+            class="alert alert-danger mt-1">
             Date of Joining is required.
           </div>
         </div>
-  
+
         <button type="submit" [disabled]="signupForm.invalid" class="btn btn-primary btn-block mt-3">Sign Up</button>
       </div>
     </div>

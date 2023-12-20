@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthenticationService } from '../api/auth.service';
 import { AuthRequest, AuthResponse } from '../exports/constants'; 
+import { Route, Router } from '@angular/router';
 
 @Component({
   selector: 'app-login-page',
@@ -11,7 +12,7 @@ import { AuthRequest, AuthResponse } from '../exports/constants';
 export class LoginPageComponent {
   loginForm: FormGroup;
 
-  constructor(private fb: FormBuilder, private authService: AuthenticationService) {
+  constructor(private fb: FormBuilder, private authService: AuthenticationService, private route:Router) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
@@ -39,7 +40,7 @@ export class LoginPageComponent {
           const refreshToken = response.refreshToken;
           console.log(localStorage.getItem('token'));
 
-          // You can store tokens, redirect, or perform other actions here
+          this.route.navigate(['/dashboard']);
         },
         (error) => {
           // Handle the login error

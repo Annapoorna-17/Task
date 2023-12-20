@@ -41,7 +41,8 @@
             <td>{{ item.joinedDate | date }}</td>
             <td>
               <!-- Edit button linking to the update API -->
-              <button (click)="editRecord(item.employeeId)">Edit</button>
+              
+              <button (click)="editEmployee(item.employeeId)">Edit Employee</button>
               
               <!-- Delete button linking to the delete API -->
               <button (click)="deleteRecord(item.employeeId)">Delete</button>

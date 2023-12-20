@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { EmployeeService } from '../api/api.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Employee } from '../exports/constants';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
@@ -10,6 +11,7 @@ import { Employee } from '../exports/constants';
 })
 export class DashboardComponent implements OnInit {
   employees: Employee[] = []; 
+ 
 
 
   onNavigateToEmployeeList() {
@@ -45,7 +47,7 @@ export class DashboardComponent implements OnInit {
   currentPage: number = 1;
   itemsPerPage: number = 10;
 
-  constructor(private apiService: EmployeeService) { }
+  constructor(private apiService: EmployeeService,private router:Router) { }
 
   ngOnInit() {
     this.initializeForm();
@@ -118,21 +120,21 @@ export class DashboardComponent implements OnInit {
         break;
     }
   }
-  editRecord(employeeId: number) {
-    // Call your edit/update API here
-    // Example: this.apiService.editEmployee(employeeId).subscribe(/* Handle response */);
+  editEmployee(employeeId: number) {
+    // Navigate to the employee-edit component with the employee ID
+    this.router.navigate(['/employee-edit', employeeId]);
   }
   
   deleteRecord(employeeId: number) {
+    // Call the delete API using employeeId
+    // Update the table after successful deletion
     this.apiService.deleteEmployee(employeeId).subscribe(
-      (data: any) => {
-        console.log('Delete successful', data);
-        // Optionally, update or refresh your data after successful deletion
-        // Example: this.refreshData();
+      () => {
+        // Remove the deleted record from searchData
+        this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
       },
-      (error: any) => {
-        console.error('Error deleting record', error);
-        // Optionally, provide user-friendly error message or handle the error in another way
+      (error) => {
+        console.error('Delete error:', error);
       }
     );
   }
