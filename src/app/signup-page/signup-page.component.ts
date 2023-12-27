@@ -26,6 +26,7 @@ export class SignupPageComponent implements OnInit {
       mobileNumber: ['', Validators.required],
       dateOfBirth: ['', Validators.required],
       dateOfJoining: ['', Validators.required],
+      photo:['', Validators.required],
       department: [null, Validators.required],
     });
 
@@ -33,7 +34,7 @@ export class SignupPageComponent implements OnInit {
       this.departments = departments;
     });
   }
-
+  photo!: File;
   onSubmit() {
     if (this.signupForm.valid) {
       const formData: Employee = this.signupForm.value;

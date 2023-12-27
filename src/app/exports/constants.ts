@@ -1,4 +1,5 @@
 export interface Employee{
+   employeeId:number,
     firstName:String,
     lastName:String,
     email:String,
@@ -6,9 +7,16 @@ export interface Employee{
     mobileNumber:number,
     dateOfBirth:Date,
     dateOfJoining:Date
-    department:Department
+    photo:File,
+    role:Role,
+    department:Department | null
     
 }
+export enum Role {
+    USER = 'USER',
+    ADMIN = 'ADMIN'
+  }
+  
 
 export interface Department{
     departmentId:Number

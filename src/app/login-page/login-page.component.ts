@@ -38,7 +38,7 @@ export class LoginPageComponent {
           // Access the values from the AuthResponse
           const accessToken = response.accessToken;
           const refreshToken = response.refreshToken;
-          console.log(localStorage.getItem('token'));
+          console.log(sessionStorage.getItem('token'));
 
           this.route.navigate(['/dashboard']);
         },

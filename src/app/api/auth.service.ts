@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams, HttpRequest } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { AuthResponse, Employee, ForgetPasswordRequest, ResetPasswordRequest } from '../exports/constants';
-
-
 
 @Injectable({
   providedIn: 'root'
@@ -18,19 +16,34 @@ export class AuthenticationService {
   constructor(private http: HttpClient) {}
 
   private hasToken(): boolean {
-    return !!localStorage.getItem('token');
+    return !!sessionStorage.getItem('token');
   }
 
   register(employee: Employee): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/register`, employee);
+    const formData: FormData = new FormData();
+    formData.append('request', JSON.stringify(employee));
+    formData.append('photo', employee.photo);
+    const headers = new HttpHeaders().set('Skip-Token-Interceptor', 'true');
+
+    // Create a new HttpRequest with HttpHeaders
+    const request = new HttpRequest('POST', `${this.baseUrl}/register`, formData, {
+      headers: headers,
+      reportProgress: true,
+      responseType: 'json'
+    });
+
+    return this.http.request(request);
+
   }
+
+  
 
   login(credentials: any): Observable<AuthResponse> {
     return this.http.post<any>(`${this.baseUrl}/login`, credentials).pipe(
       tap((response: any) => {
-        const authResponse: AuthResponse = response; // Extract AuthResponse from the HTTP response
-        // Store the token securely (e.g., in local storage)
-        localStorage.setItem('token', authResponse.accessToken);
+        const authResponse: AuthResponse = response;
+        // Store the token in session storage
+        sessionStorage.setItem('token', authResponse.accessToken);
         this.isAuthenticatedSubject.next(true);
       })
     );
@@ -39,19 +52,22 @@ export class AuthenticationService {
   logout(): Observable<any> {
     return this.http.post(`${this.baseUrl}/logout`, {}).pipe(
       tap(() => {
-        // Clear the token
-        localStorage.removeItem('token');
+        // Clear the token from session storage
+        sessionStorage.removeItem('token');
         this.isAuthenticatedSubject.next(false);
       })
     );
   }
+
   forgotPassword(email: string): Observable<any> {
-    const params = { email };
-    return this.http.post(`${this.baseUrl}/forgotPassword`, params);
+
+    const params = new HttpParams().set('email', email);
+
+    // Make the HTTP POST request with the email as a parameter
+    return this.http.post(`${this.baseUrl}/forgotpassword`, {}, { params });
   }
 
   resetPassword(resetRequest: ResetPasswordRequest): Observable<any> {
-    // Include the token in the URL
     const url = `${this.baseUrl}/resetPassword?token=${resetRequest.token}`;
     return this.http.put(url, { password: resetRequest.password, confirmPassword: resetRequest.confirmPassword });
   }
@@ -59,7 +75,8 @@ export class AuthenticationService {
   isAuthenticated(): boolean {
     return this.isAuthenticatedSubject.value;
   }
+
   getIsAuthenticatedSubject(): BehaviorSubject<boolean> {
     return this.isAuthenticatedSubject;
-}
+  }
 }

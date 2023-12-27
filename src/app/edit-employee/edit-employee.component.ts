@@ -1,5 +1,3 @@
-
-
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,12 +12,14 @@ import { EmployeeService } from '../api/api.service';
 export class EditEmployeeComponent implements OnInit {
   editForm!: FormGroup;
   departments: Department[] = []; // Assuming you have a list of departments
+  oe:any=null;
 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
     private employeeService: EmployeeService
+    
   ) {}
 
   ngOnInit() {
@@ -35,6 +35,7 @@ export class EditEmployeeComponent implements OnInit {
       password: [{ value: '', disabled: true }, Validators.required],
   
     });
+    this.editForm.addControl('photo', this.fb.control(null, Validators.required));
 
     this.employeeService.getDepartments().subscribe((departments) => {
       this.departments = departments;
@@ -56,12 +57,16 @@ export class EditEmployeeComponent implements OnInit {
     );
   }
 
+
   loadEmployeeData(employeeId: number) {
     // Use your EmployeeService to get employee data by ID
+    console.log(employeeId)
     this.employeeService.getEmployeeById(employeeId).subscribe(
       (employee: Employee) => {
-        // Populate the form with employee data
+       this.oe=employee;
+        console.log(employee);
         this.editForm.patchValue(employee);
+        
       },
       (error) => {
         console.error('Error loading employee data:', error);
@@ -69,12 +74,24 @@ export class EditEmployeeComponent implements OnInit {
       }
     );
   }
+  onFileChange(event: any) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    this.editForm.patchValue({ file });
+  }
 
   onSubmit() {
     if (this.editForm.valid) {
       const editedEmployeeData: Employee = this.editForm.value;
+     
+    editedEmployeeData.employeeId=this.oe.employeeId;
+    editedEmployeeData.email=this.oe.email;
+    editedEmployeeData.department=this.oe.department;
+    editedEmployeeData.role=this.oe.role;
+    editedEmployeeData.dateOfBirth=this.oe.dateOfBirth;
+    editedEmployeeData.dateOfJoining=this.oe.dateOfJoining;
+    editedEmployeeData.password=this.oe.password;
 
-      // Use your EmployeeService to update the employee data
+    console.log(editedEmployeeData)
       this.employeeService.updateEmployee(editedEmployeeData).subscribe(
         (response) => {
           console.log('Employee updated successfully:', response);

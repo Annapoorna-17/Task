@@ -24,7 +24,7 @@
       <!-- Email -->
       <div class="form-group">
         <label for="email">Email:</label>
-        <input type="text" formControlName="email" [disabled]="true" />
+        <input type="text" formControlName="email"  />
         <div *ngIf="editForm.get('email')!.hasError('required') && editForm.get('email')!.touched" class="alert alert-danger mt-1">
           Email is required.
         </div>
@@ -45,7 +45,7 @@
       <!-- Date of Birth -->
       <div class="form-group">
         <label for="dateOfBirth">Date of Birth:</label>
-        <input type="text" formControlName="dateOfBirth" [disabled]="true" />
+        <input type="text" formControlName="dateOfBirth"  />
         <div *ngIf="editForm.get('dateOfBirth')!.hasError('required') && editForm.get('dateOfBirth')!.touched" class="alert alert-danger mt-1">
           Date of Birth is required.
         </div>
@@ -54,16 +54,33 @@
       <!-- Date of Joining -->
       <div class="form-group">
         <label for="dateOfJoining">Date of Joining:</label>
-        <input type="text" formControlName="dateOfJoining" [disabled]="true" />
+        <input type="text" formControlName="dateOfJoining"  />
         <div *ngIf="editForm.get('dateOfJoining')!.hasError('required') && editForm.get('dateOfJoining')!.touched" class="alert alert-danger mt-1">
           Date of Joining is required.
         </div>
       </div>
+
+     <!-- employee-edit.component.html -->
+
+<!-- ... (unchanged code) -->
+
+<!-- Photo -->
+<div class="form-group">
+  <label for="photo">Photo :</label>
+  <input type="image" formControlName="photo" (change)="onFileChange($event)" />
+  <div *ngIf="editForm.get('photo')!.hasError('required') && editForm.get('photo')!.touched" class="alert alert-danger mt-1">
+    Photo is required.
+  </div>
+</div>
+
+<!-- ... (unchanged code) -->
+
+
   
       <!-- Department -->
       <div class="form-group">
         <label for="department">Department:</label>
-        <select formControlName="department" [disabled]="true">
+        <select formControlName="department" >
           <option *ngFor="let dept of departments" [value]="dept">{{ dept.departmentName }}</option>
         </select>
         <div *ngIf="editForm.get('department')!.hasError('required') && editForm.get('department')!.touched" class="alert alert-danger mt-1">
@@ -74,7 +91,7 @@
       <!-- Password -->
       <div class="form-group">
         <label for="password">Password:</label>
-        <input type="password" formControlName="password" [disabled]="true" />
+        <input type="password" formControlName="password"  />
         <div *ngIf="editForm.get('password')!.hasError('required') && editForm.get('password')!.touched" class="alert alert-danger mt-1">
           Password is required.
         </div>

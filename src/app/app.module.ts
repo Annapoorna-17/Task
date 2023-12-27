@@ -25,6 +25,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NewPasswordComponent } from './new-password-page/new-password-page.component';
 import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
 @NgModule({
   declarations: [
@@ -46,6 +47,7 @@ import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
     AppRoutingModule,
     FormsModule,
     ReactiveFormsModule,
+    MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatDatepickerModule,

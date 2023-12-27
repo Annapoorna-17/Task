@@ -15,7 +15,7 @@ const routes: Routes = [
   { path: 'forgot-password', component: ForgotPasswordPageComponent },
   { path: 'reset-password', component: NewPasswordComponent },
   {path: 'dashboard',component: DashboardComponent},
-  {path:'edit',component:EditEmployeeComponent},
+  {path:'edit/:id',component:EditEmployeeComponent},
   { path: '', redirectTo: '/login', pathMatch: 'full' },
 ];
 

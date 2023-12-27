@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthenticationService } from './auth.service';
-import { Department } from '../exports/constants';
+import { Department, Employee } from '../exports/constants';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +19,7 @@ export class EmployeeService {
     return this.http.get<Department[]>(`${this.deptUrl}`);
   }
   private addAuthorizationHeader(): { headers: { Authorization: string } } {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     return {
       headers: {
         Authorization: `Bearer ${token}`

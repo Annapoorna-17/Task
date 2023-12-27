@@ -11,23 +11,20 @@ import { Router } from '@angular/router';
 })
 export class DashboardComponent implements OnInit {
   employees: Employee[] = []; 
+
+  dataToDisplay:Employee[] = [];
  
 
 
-  onNavigateToEmployeeList() {
-      this.fetchEmployees();
+  onNavigateToEmployeeList(employeeData: Employee[]) {
+    console.log('Received employee data:', employeeData);
+    this.employees = employeeData;
+    this.dataToDisplay = [...this.employees];
+    console.log('Data to display:', this.dataToDisplay);
   }
+  
 
-  fetchEmployees() {
-      this.apiService.getAllEmployees().subscribe(
-          (data) => {
-              this.employees = data;
-          },
-          (error) => {
-              console.error('Error fetching employees:', error);
-          }
-      );
-  }
+
   searchOptions: string[] = [
     'Employee ID',
     'Email',
@@ -113,23 +110,23 @@ export class DashboardComponent implements OnInit {
         );
         break;
 
-      // Add cases for other options as needed
+    
 
       default:
         console.error('Invalid search option');
         break;
     }
+    this.dataToDisplay = this.searchData;
   }
   editEmployee(employeeId: number) {
-    // Navigate to the employee-edit component with the employee ID
-    this.router.navigate(['/employee-edit', employeeId]);
+    this.router.navigate(['/edit', employeeId]);
   }
   
   deleteRecord(employeeId: number) {
-    // Call the delete API using employeeId
-    // Update the table after successful deletion
+    
     this.apiService.deleteEmployee(employeeId).subscribe(
       () => {
+       console.log("user deleted successfully!!", employeeId);
         // Remove the deleted record from searchData
         this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
       },

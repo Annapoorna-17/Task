@@ -2,6 +2,8 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { AuthenticationService } from '../api/auth.service'; // Assuming you have an authentication service
 import { Router } from '@angular/router';
+import { EmployeeService } from '../api/api.service';
+import { Employee } from '../exports/constants';
 
 @Component({
     selector: 'app-sidebar',
@@ -9,13 +11,17 @@ import { Router } from '@angular/router';
     styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent {
-    @Output() navigateToEmployeeListClicked = new EventEmitter<void>();
+    @Output() navigateToEmployeeListClicked = new EventEmitter<Employee[]>();
     @Output() logoutClicked = new EventEmitter<void>();
 
-    constructor(private authService: AuthenticationService,private router:Router) {}
+    constructor(private authService: AuthenticationService,private employeeService:EmployeeService,private router:Router) {}
 
     navigateToEmployeeList() {
-        this.navigateToEmployeeListClicked.emit();
+       this.employeeService.getAllEmployees().subscribe((employeeData:Employee[])=>{
+        this.navigateToEmployeeListClicked.emit(employeeData);
+       }, (error) => {
+        console.error('Error fetching employee data:', error);
+    })
     }
 
     logout() {
@@ -23,9 +29,6 @@ export class SidebarComponent {
         this.authService.logout().subscribe(
             () => {
               this.router.navigate(['/login'])
-                // Clear token and update authentication status
-                // localStorage.removeItem('token');
-                // this.authService.getIsAuthenticatedSubject().next(false); 
             },
             (error) => {
                 console.error('Logout error:', error);
