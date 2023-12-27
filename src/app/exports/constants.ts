@@ -24,6 +24,7 @@ export interface Department{
 }
 
 export interface AuthResponse {
+    name:string,
     accessToken: string;
     refreshToken: string;
   }

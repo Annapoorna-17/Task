@@ -44,6 +44,7 @@ export class AuthenticationService {
         const authResponse: AuthResponse = response;
         // Store the token in session storage
         sessionStorage.setItem('token', authResponse.accessToken);
+        sessionStorage.setItem('currentUser',authResponse.name);
         this.isAuthenticatedSubject.next(true);
       })
     );

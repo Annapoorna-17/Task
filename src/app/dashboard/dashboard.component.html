@@ -1,6 +1,6 @@
 <!-- dashboard.component.html -->
 
-<app-topbar></app-topbar>
+<app-topbar [employeeFirstName]="currentUserName"></app-topbar>
 <app-sidebar (navigateToEmployeeListClicked)="onNavigateToEmployeeList($event)"></app-sidebar>
 
 <div class="search-container">
@@ -25,6 +25,7 @@
         <th>Last Name</th>
         <th>Email</th>
         <th>Mobile</th>
+        <th>Photo</th>
         <th>Department</th>
         <th>Joined Date</th>
         <th>Action</th>
@@ -39,19 +40,21 @@
         <td>{{ item.lastName }}</td>
         <td>{{ item.email }}</td>
         <td>{{ item.mobileNumber | number }}</td>
-        <td>{{ item.department!.departmentName }}</td>
+        <td> <img *ngIf="item.photo" [src]="getPhotoUrl(item.photo)" alt="Employee Photo" style="max-width: 50px; max-height: 50px;">
+        </td>
+        <td>{{ item.department?.departmentName }}</td>
         <td>{{ item.dateOfJoining | date }}</td>
         <td>
           <!-- Edit button linking to the update API -->
           <button (click)="editEmployee(item.employeeId)">Edit Employee</button>
-          
+        
           <!-- Delete button linking to the delete API -->
           <button (click)="deleteRecord(item.employeeId)">Delete</button>
         </td>
       </tr>
     </tbody>
   </table>
-
+  <!-- <img src="../../assets/images/stixis.png" alt="stixis"> -->
   <app-pagination
     [currentPage]="currentPage"
     [itemsPerPage]="itemsPerPage"

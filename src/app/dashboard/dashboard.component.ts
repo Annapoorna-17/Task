@@ -3,6 +3,7 @@ import { EmployeeService } from '../api/api.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Employee } from '../exports/constants';
 import { Router } from '@angular/router';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-dashboard',
@@ -10,6 +11,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
+  currentUserName: string | undefined;
   employees: Employee[] = []; 
 
   dataToDisplay:Employee[] = [];
@@ -44,10 +46,42 @@ export class DashboardComponent implements OnInit {
   currentPage: number = 1;
   itemsPerPage: number = 10;
 
-  constructor(private apiService: EmployeeService,private router:Router) { }
+  constructor(private apiService: EmployeeService,private router:Router, private sanitizer:DomSanitizer) { }
 
+  getPhotoUrl(photo: string | File): SafeUrl {
+    if (photo instanceof File) {
+      // Handle the case where photo is a File object (e.g., read as base64)
+      const reader = new FileReader();
+      reader.readAsDataURL(photo);
+  
+      reader.onload = () => {
+        const base64Image = reader.result as string;
+        const dataUrl = `data:image/png;base64,${base64Image}`;
+        console.log('Base64 Image:', base64Image);
+        console.log('Data URL:', dataUrl);
+        return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
+      };
+  
+      // Return an initial value or handle asynchronous loading
+      return 'loading...';
+    } else if (typeof photo === 'string') {
+      // Handle the case where photo is already a base64-encoded string
+      const dataUrl = `data:image/png;base64,${photo}`;
+      console.log('Base64 Image:', photo);
+      console.log('Data URL:', dataUrl);
+      return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
+    }
+  
+    // Return a default image URL or handle other cases
+    return this.sanitizer.bypassSecurityTrustUrl('../../assets/images/stixis.png');
+  }
+  
+
+  
   ngOnInit() {
     this.initializeForm();
+    this.currentUserName=sessionStorage.getItem('currentUser')||undefined;
+
   }
 
   initializeForm() {
