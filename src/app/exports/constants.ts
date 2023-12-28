@@ -5,9 +5,9 @@ export interface Employee{
     email:String,
     password:String,
     mobileNumber:number,
-    dateOfBirth:Date,
-    dateOfJoining:Date
-    photo:File,
+    dateOfBirth:string| null,
+    dateOfJoining:string | null,
+    photo:string | null,
     role:Role,
     department:Department | null
     

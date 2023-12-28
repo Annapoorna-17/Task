@@ -19,21 +19,15 @@ export class AuthenticationService {
     return !!sessionStorage.getItem('token');
   }
 
-  register(employee: Employee): Observable<any> {
-    const formData: FormData = new FormData();
-    formData.append('request', JSON.stringify(employee));
-    formData.append('photo', employee.photo);
-    const headers = new HttpHeaders().set('Skip-Token-Interceptor', 'true');
+  register(employee:Employee): Observable<any> {
+   
+    // const formData: FormData = new FormData();
+    // formData.append('file', employee.photo);
+    // formData.append('request', JSON.stringify(employee));
 
-    // Create a new HttpRequest with HttpHeaders
-    const request = new HttpRequest('POST', `${this.baseUrl}/register`, formData, {
-      headers: headers,
-      reportProgress: true,
-      responseType: 'json'
-    });
+    // console.log(formData);
 
-    return this.http.request(request);
-
+    return this.http.post<any>(`${this.baseUrl}/register`, employee);
   }
 
   
@@ -69,8 +63,8 @@ export class AuthenticationService {
   }
 
   resetPassword(resetRequest: ResetPasswordRequest): Observable<any> {
-    const url = `${this.baseUrl}/resetPassword?token=${resetRequest.token}`;
-    return this.http.put(url, { password: resetRequest.password, confirmPassword: resetRequest.confirmPassword });
+    const url = `${this.baseUrl}/resetPassword`;
+    return this.http.put(url, resetRequest);
   }
 
   isAuthenticated(): boolean {

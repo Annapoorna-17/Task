@@ -4,6 +4,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Employee } from '../exports/constants';
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,7 +14,6 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 export class DashboardComponent implements OnInit {
   currentUserName: string | undefined;
   employees: Employee[] = []; 
-
   dataToDisplay:Employee[] = [];
  
 
@@ -42,11 +42,14 @@ export class DashboardComponent implements OnInit {
     startDate: new FormControl(''),
     endDate: new FormControl('')
   });
-  searchData: any[] = [];
+  searchData: Employee[] = [];
   currentPage: number = 1;
   itemsPerPage: number = 10;
 
-  constructor(private apiService: EmployeeService,private router:Router, private sanitizer:DomSanitizer) { }
+  constructor(private apiService: EmployeeService,
+    private router:Router, 
+    private sanitizer:DomSanitizer,
+    private datePipe:DatePipe) { }
 
   getPhotoUrl(photo: string | File): SafeUrl {
     if (photo instanceof File) {
@@ -57,8 +60,8 @@ export class DashboardComponent implements OnInit {
       reader.onload = () => {
         const base64Image = reader.result as string;
         const dataUrl = `data:image/png;base64,${base64Image}`;
-        console.log('Base64 Image:', base64Image);
-        console.log('Data URL:', dataUrl);
+        // console.log('Base64 Image:', base64Image);
+        // console.log('Data URL:', dataUrl);
         return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
       };
   
@@ -67,8 +70,8 @@ export class DashboardComponent implements OnInit {
     } else if (typeof photo === 'string') {
       // Handle the case where photo is already a base64-encoded string
       const dataUrl = `data:image/png;base64,${photo}`;
-      console.log('Base64 Image:', photo);
-      console.log('Data URL:', dataUrl);
+      // console.log('Base64 Image:', photo);
+      // console.log('Data URL:', dataUrl);
       return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
     }
   
@@ -94,6 +97,7 @@ export class DashboardComponent implements OnInit {
 
   submitSearch() {
     const formData = this.searchForm.value;
+    console.log(formData);
     const searchTerm = this.selectedOption === 'Date Range'
       ? `${formData.startDate} - ${formData.endDate}`
       : formData.searchTerm;
@@ -142,6 +146,60 @@ export class DashboardComponent implements OnInit {
             console.error('Error fetching data', error);
           }
         );
+        break;
+
+      case 'Department'  :
+        this.apiService.getEmployeeByDepartmentId(searchTerm).subscribe(
+          (data:any)=>{
+            console.log(data)
+            this.searchData = [...data];
+          },
+          (error: any) => {
+            console.error('Error fetching data', error);
+          }
+        );
+        break;
+
+        case 'Date of Joining'  :
+        this.apiService.findByDateOfJoining(searchTerm).subscribe(
+          (data:any)=>{
+            this.searchData= [data];
+          },
+          (error: any) => {
+            console.error('Error fetching data', error);
+          }
+        );
+        break;
+
+        case 'Date Range':
+        const startDate = formData.startDate;
+        const endDate = formData.endDate;
+        console.log(startDate)
+        console.log(endDate)
+
+        if (startDate && endDate) {
+        const formattedStartDate = this.datePipe.transform(startDate, 'yyyy-MM-dd');
+        const formattedEndDate = this.datePipe.transform(endDate, 'yyyy-MM-dd');
+        console.log(formattedStartDate)
+        console.log(formattedEndDate)
+
+        if (formattedStartDate && formattedEndDate) {
+          this.apiService.findAllByDateOfJoiningBetween(formattedStartDate, formattedEndDate).subscribe(
+            (data: any) => {
+              this.searchData = [...data];
+            },
+            (error: any) => {
+              console.error('Error fetching data', error);
+            }
+          );
+        } else {
+          console.error('Invalid start date or end date format');
+          // Provide a user-friendly message or take appropriate action
+        }
+        } else {
+        console.error('Start date and end date are required');
+        // Provide a user-friendly message or take appropriate action
+        }
         break;
 
     

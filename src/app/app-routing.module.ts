@@ -13,7 +13,7 @@ const routes: Routes = [
   { path: 'login', component: LoginPageComponent },
   { path: 'signup', component: SignupPageComponent },
   { path: 'forgot-password', component: ForgotPasswordPageComponent },
-  { path: 'resetPassword', component: NewPasswordComponent },
+  { path: 'resetPassword/:token', component: NewPasswordComponent },
   {path: 'dashboard',component: DashboardComponent},
   {path:'edit/:id',component:EditEmployeeComponent},
   { path: '', redirectTo: '/login', pathMatch: 'full' },

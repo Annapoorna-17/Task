@@ -26,6 +26,7 @@ import { RouterModule } from '@angular/router';
 import { NewPasswordComponent } from './new-password-page/new-password-page.component';
 import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { CommonModule, DatePipe } from '@angular/common';
 
 @NgModule({
   declarations: [
@@ -57,7 +58,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
     BrowserAnimationsModule,
     HttpClientModule
   ],
-  providers: [ {provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true} ],
+  providers: [ {provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true},DatePipe,CommonModule ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

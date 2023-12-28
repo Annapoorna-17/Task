@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./forgot-password-page.component.css']
 })
 export class ForgotPasswordPageComponent implements OnInit {
+
   forgetPasswordForm!: FormGroup;
 
   constructor(private fb: FormBuilder, private authApi: AuthenticationService) {}
@@ -35,4 +36,14 @@ export class ForgotPasswordPageComponent implements OnInit {
       );
     }
   }
+
+  onReset() {
+    this.forgetPasswordForm.reset();
+
+    Object.keys(this.forgetPasswordForm.controls).forEach(key => {
+      this.forgetPasswordForm.get(key)!.setErrors(null);
+      this.forgetPasswordForm.get(key)!.markAsPristine();
+      this.forgetPasswordForm.get(key)!.markAsUntouched();
+    });
+    }
 }

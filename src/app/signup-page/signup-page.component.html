@@ -66,7 +66,7 @@
 
         <div class="form-group">
           <label for="photo">Photo:</label>
-          <input type="file" class="form-control" formControlName="photo"/>
+          <input type="file" class="form-control" formControlName="photo" (change)="onFileSelected($event)"/>
           <div *ngIf="signupForm.get('photo')!.hasError('required') && signupForm.get('photo')!.touched" class="alert alert-danger mt-1">
             Photo is required.
           </div>
@@ -103,6 +103,8 @@
         
         
         <button type="submit" [disabled]="signupForm.invalid" class="btn btn-primary btn-block mt-3">Sign Up</button>
+        <button type="button" class="btn btn-primary btn-block mt-3" (click)="onReset()">Reset</button>
+
       </div>
     </div>
   </form>

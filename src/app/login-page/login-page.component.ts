@@ -50,4 +50,8 @@ export class LoginPageComponent {
       );
     }
   }
+
+  onReset(){
+    this.loginForm.reset();
+  }
 }

@@ -37,6 +37,12 @@ export class EmployeeService {
     return this.http.get<any>(`${this.baseUrl}/${id}`, options);
   }
 
+  getEmployeeByDepartmentId(id: number): Observable<any> {
+    const options = this.addAuthorizationHeader();
+    return this.http.get<any[]>(`${this.baseUrl}/department/${id}`, options);
+  }
+
+
   getEmployeeByFirstName(firstName: string): Observable<any> {
     const options = this.addAuthorizationHeader();
     return this.http.get<any>(`${this.baseUrl}/firstname/${firstName}`, options);
