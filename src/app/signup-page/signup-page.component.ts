@@ -15,7 +15,7 @@ export class SignupPageComponent implements OnInit {
   signupForm!: FormGroup;
   departments!: Department[];
   photo!: String;
-  selectedDepartment: Department | null = null;
+  selectedDepartment: Department ={departmentId:0,departmentName:""};
 
 
   constructor(
@@ -42,13 +42,17 @@ export class SignupPageComponent implements OnInit {
 
     this.employeeService.getDepartments().subscribe((departments) => {
       this.departments = departments;
+      console.log(this.departments)
     });
   }
-  onDepartmentSelected() {
+  onDepartmentSelected(event:any) {
     // This method is called when the department is selected in the form
-    this.selectedDepartment = this.signupForm.get('department')?.value as Department;
-    console.log('Selected Department ID:', this.selectedDepartment?.departmentId);
-    console.log('Selected Department Object:', this.selectedDepartment);
+    console.log(this.signupForm.get('department')?.value)
+    this.selectedDepartment = this.signupForm.get('department')?.value as Department ;
+    console.log('Selected Department ID:', this.selectedDepartment.departmentId as Department["departmentId"]);
+    console.log('Selected Department Object:', JSON.stringify(this.selectedDepartment));
+
+    this.signupForm.patchValue({department:this.selectedDepartment});
   }
   onFileSelected(event: any) {
     const fileInput = event.target;
@@ -63,19 +67,18 @@ export class SignupPageComponent implements OnInit {
           } else {
             console.error('Invalid base64 string');
             alert('Error converting photo to base64');
-            // Handle error (show error message, etc.)
           }
         },
         (error) => {
           console.error('Error converting photo to base64:', error);
           alert('Error converting photo to base64');
-          // Handle error (show error message, etc.)
         }
       );
     }
   }
 
- onSubmit() {
+ onSubmit(signup: any) {
+  console.log(signup)
   if (this.signupForm.valid) {
     const formData: Employee = { ...this.signupForm.value };
 
@@ -90,22 +93,17 @@ export class SignupPageComponent implements OnInit {
       alert('Please select a valid image file');
       return; // Exit the method if photo is not provided
     }
-
-    // Extract the entire department object from the selected department
-    formData.department = this.selectedDepartment;
     console.log(formData)
-    // Now you have the complete formData object, including the department property
-    // this.authService.register(formData).subscribe(
-    //   (response) => {
-    //     console.log('Registration successful:', response);
-    //     this.router.navigate(['/login']);
-    //   },
-    //   (error) => {
-    //     console.error('Registration error:', error);
-    //     alert('Registration Error');
-    //     // Handle error (show error message, etc.)
-    //   }
-    // );
+    this.authService.register(formData).subscribe(
+      (response) => {
+        console.log('Registration successful:', response);
+        this.router.navigate(['/login']);
+      },
+      (error) => {
+        console.error('Registration error:', error);
+        alert('Registration Error');
+      }
+    );
   }
 }
 

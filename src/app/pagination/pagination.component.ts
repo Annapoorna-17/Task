@@ -1,5 +1,3 @@
-// app-pagination.component.ts
-
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({

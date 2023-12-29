@@ -57,8 +57,6 @@ export class AuthenticationService {
   forgotPassword(email: string): Observable<any> {
 
     const params = new HttpParams().set('email', email);
-
-    // Make the HTTP POST request with the email as a parameter
     return this.http.post(`${this.baseUrl}/forgotpassword`, {}, { params });
   }
 

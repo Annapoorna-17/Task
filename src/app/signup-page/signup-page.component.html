@@ -1,5 +1,5 @@
 <div class="container" style="width: 1000px;">
-  <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="container mt-5">
+  <form [formGroup]="signupForm" #signup="ngForm" (ngSubmit)="onSubmit(signup)" class="container mt-5">
     <div class="row justify-content-center">
       <div class="col-md-6">
         <h2 class="mb-4">Sign Up</h2>
@@ -31,8 +31,8 @@
         <!-- Department dropdown -->
         <div class="form-group">
           <label for="department">Department:</label>
-          <select class="form-control" formControlName="department">
-            <option *ngFor="let dept of departments" [value]="dept">{{ dept.departmentName }}</option>
+          <select class="form-control" formControlName="department" (change)="onDepartmentSelected($event)">
+            <option *ngFor="let dept of departments" [ngValue]="dept">{{ dept.departmentName }}</option>
           </select>
           <div *ngIf="signupForm.get('department')!.hasError('required') && signupForm.get('department')!.touched" class="alert alert-danger mt-1">
             Department is required.

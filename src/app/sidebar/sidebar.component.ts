@@ -25,7 +25,6 @@ export class SidebarComponent {
     }
 
     logout() {
-        // Make a request to the backend to log out
         this.authService.logout().subscribe(
             () => {
               this.router.navigate(['/login'])

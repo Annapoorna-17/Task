@@ -1,10 +1,9 @@
-/* dashboard.component.css */
 
 /* Set overall layout to flex column */
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 100vh; /* Ensure the component takes at least the full viewport height */
+  min-height: 100vh; 
 }
 
 /* Style for the search container */
@@ -24,7 +23,7 @@
 /* Style for the search button */
 .search-container button {
   padding: 8px 12px;
-  background-color: #007bff; /* Change to your preferred color */
+  background-color: #007bff; 
   color: white;
   border: none;
   cursor: pointer;

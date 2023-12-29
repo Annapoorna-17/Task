@@ -44,7 +44,7 @@ export class DashboardComponent implements OnInit {
   });
   searchData: Employee[] = [];
   currentPage: number = 1;
-  itemsPerPage: number = 10;
+  itemsPerPage: number = 2;
 
   constructor(private apiService: EmployeeService,
     private router:Router, 
@@ -194,11 +194,9 @@ export class DashboardComponent implements OnInit {
           );
         } else {
           console.error('Invalid start date or end date format');
-          // Provide a user-friendly message or take appropriate action
         }
         } else {
         console.error('Start date and end date are required');
-        // Provide a user-friendly message or take appropriate action
         }
         break;
 

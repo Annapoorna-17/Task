@@ -42,7 +42,7 @@ export class EditEmployeeComponent implements OnInit {
     });
     // Load employee data for editing
     this.route.params.subscribe((params) => {
-      const employeeId = +params['id']; // Assuming the route parameter is 'id'
+      const employeeId = +params['id'];
       this.loadEmployeeData(employeeId);
     });
 
@@ -59,7 +59,7 @@ export class EditEmployeeComponent implements OnInit {
 
 
   loadEmployeeData(employeeId: number) {
-    // Use your EmployeeService to get employee data by ID
+    // Use EmployeeService to get employee data by ID
     console.log(employeeId)
     this.employeeService.getEmployeeById(employeeId).subscribe(
       (employee: Employee) => {
@@ -70,7 +70,7 @@ export class EditEmployeeComponent implements OnInit {
       },
       (error) => {
         console.error('Error loading employee data:', error);
-        // Handle error (show error message, etc.)
+   
       }
     );
   }
@@ -95,12 +95,12 @@ export class EditEmployeeComponent implements OnInit {
       this.employeeService.updateEmployee(editedEmployeeData).subscribe(
         (response) => {
           console.log('Employee updated successfully:', response);
-          // Redirect to the employee list or any other page
+
           this.router.navigate(['/dashboard']);
         },
         (error) => {
           console.error('Error updating employee:', error);
-          // Handle error (show error message, etc.)
+
         }
       );
     }

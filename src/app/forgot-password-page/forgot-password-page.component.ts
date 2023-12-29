@@ -16,7 +16,6 @@ export class ForgotPasswordPageComponent implements OnInit {
   constructor(private fb: FormBuilder, private authApi: AuthenticationService) {}
 
   ngOnInit() {
-    // Initialization logic can be placed here if needed
     this.forgetPasswordForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]]
     });

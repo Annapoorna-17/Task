@@ -7,8 +7,6 @@ import { ForgotPasswordPageComponent } from './forgot-password-page/forgot-passw
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
 
-// app-routing.module.ts
-
 const routes: Routes = [
   { path: 'login', component: LoginPageComponent },
   { path: 'signup', component: SignupPageComponent },

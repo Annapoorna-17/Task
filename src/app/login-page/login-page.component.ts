@@ -23,19 +23,15 @@ export class LoginPageComponent {
     if (this.loginForm.valid) {
       const { email, password } = this.loginForm.value;
 
-      // Create an AuthRequest object
       const authRequest: AuthRequest = {
         email,
         password
       };
 
-      // Call the login API
       this.authService.login(authRequest).subscribe(
         (response: AuthResponse) => {
-          // Handle the successful login response
           console.log('Login successful:', response);
 
-          // Access the values from the AuthResponse
           const accessToken = response.accessToken;
           const refreshToken = response.refreshToken;
           console.log(sessionStorage.getItem('token'));
@@ -43,9 +39,7 @@ export class LoginPageComponent {
           this.route.navigate(['/dashboard']);
         },
         (error) => {
-          // Handle the login error
           console.error('Login error:', error);
-          // You can show an error message or perform other error handling
         }
       );
     }

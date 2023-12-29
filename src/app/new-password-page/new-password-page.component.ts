@@ -66,7 +66,6 @@ export class NewPasswordComponent implements OnInit {
     this.resetPasswordForm.reset();
   }
 
-  // Custom validator for password match
   passwordMatchValidator(controlName: string, matchingControlName: string) {
     return (formGroup: FormGroup) => {
       const control = formGroup.controls[controlName];
