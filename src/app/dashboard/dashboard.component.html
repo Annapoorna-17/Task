@@ -1,65 +1,288 @@
 
 <app-topbar [employeeFirstName]="currentUserName"></app-topbar>
-<app-sidebar (navigateToEmployeeListClicked)="onNavigateToEmployeeList($event)"></app-sidebar>
 
-<div class="search-container">
-  <select [(ngModel)]="selectedOption">
-    <option *ngFor="let option of searchOptions" [value]="option">{{ option }}</option>
-  </select>
-  <div *ngIf="selectedOption === 'Date Range'">
-    <input type="date" [(ngModel)]="searchForm.value.startDate" placeholder="Start Date">
-    <span> - </span>
-    <input type="date" [(ngModel)]="searchForm.value.endDate" placeholder="End Date">
+<div class="row contentpart me-0">
+  <div class="col-2"> 
+    <app-sidebar (navigateToEmployeeListClicked)="onNavigateToEmployeeList($event)"></app-sidebar>
   </div>
-  <input type="text" [(ngModel)]="searchForm.value.searchTerm" *ngIf="selectedOption !== 'Date Range'" placeholder="Enter search term">
-  <button (click)="submitSearch()">Submit</button>
+  <div class="col-10">
+     <div class="search-container">
+      <div class="row">
+        <div class="col-3">
+          <select [(ngModel)]="selectedOption" class="form-select">
+            <option *ngFor="let option of searchOptions" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+        <div class="col-5">
+          <div *ngIf="selectedOption === 'Date Range'">
+            <input type="date" [(ngModel)]="searchForm.value.startDate" placeholder="Start Date">
+            <span> - </span>
+            <input type="date" [(ngModel)]="searchForm.value.endDate" placeholder="End Date">
+          </div>
+          <input type="text" [(ngModel)]="searchForm.value.searchTerm" class="form-control" *ngIf="selectedOption !== 'Date Range'" placeholder="Enter search term">
+        </div>
+        <div class="col-2">
+          <button class="rounded" (click)="submitSearch()">Submit</button>
+        </div>
+      </div>  
+   
+      <div class="col-12">  
+    <table *ngIf="dataToDisplay.length > 0" class="employee-table">
+      <!-- Table header -->
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Employee ID</th>
+          <th>First Name</th>
+          <th>Last Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Photo</th>
+          <th>Department</th>
+          <th>Joined Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <!-- Table body -->
+      <tbody>
+        <tr *ngFor="let item of dataToDisplay | slice:(currentPage - 1) * itemsPerPage : currentPage * itemsPerPage; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.employeeId }}</td>
+          <td>{{ item.firstName }}</td>
+          <td>{{ item.lastName }}</td>
+          <td>{{ item.email }}</td>
+          <td>{{ item.mobileNumber | number }}</td>
+          <td> <img *ngIf="item.photo" [src]="getPhotoUrl(item.photo)" alt="Employee Photo" style="max-width: 50px; max-height: 50px;">
+          </td>
+          <td>{{ item.department?.departmentName }}</td>
+          <td>{{ item.dateOfJoining | date }}</td>
+          <td>
+            <!-- Edit button linking to the update API -->
+            <a role="button" class="me-1" (click)="editEmployee(item)" data-bs-toggle="modal" data-bs-target="#editEmployeeModal" > <i class="fa fa-pencil-square-o fs-5"></i> </a>
+          
+            <!-- Delete button linking to the delete API -->
+            <a role="button" class="ms-1"  (click)="passId(item.employeeId)" data-bs-toggle="modal" data-bs-target="#confrimDelete"><i class="fa fa-trash fs-5" aria-hidden="true"></i>
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
 
-  <table *ngIf="dataToDisplay.length > 0" class="employee-table">
-    <!-- Table header -->
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Employee ID</th>
-        <th>First Name</th>
-        <th>Last Name</th>
-        <th>Email</th>
-        <th>Mobile</th>
-        <th>Photo</th>
-        <th>Department</th>
-        <th>Joined Date</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <!-- Table body -->
-    <tbody>
-      <tr *ngFor="let item of dataToDisplay | slice:(currentPage - 1) * itemsPerPage : currentPage * itemsPerPage; let i = index">
-        <td>{{ i + 1 }}</td>
-        <td>{{ item.employeeId }}</td>
-        <td>{{ item.firstName }}</td>
-        <td>{{ item.lastName }}</td>
-        <td>{{ item.email }}</td>
-        <td>{{ item.mobileNumber | number }}</td>
-        <td> <img *ngIf="item.photo" [src]="getPhotoUrl(item.photo)" alt="Employee Photo" style="max-width: 50px; max-height: 50px;">
-        </td>
-        <td>{{ item.department?.departmentName }}</td>
-        <td>{{ item.dateOfJoining | date }}</td>
-        <td>
-          <!-- Edit button linking to the update API -->
-          <button (click)="editEmployee(item.employeeId)">Edit Employee</button>
-        
-          <!-- Delete button linking to the delete API -->
-          <button (click)="deleteRecord(item.employeeId)">Delete</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <!-- <img src="../../assets/images/stixis.png" alt="stixis"> -->
-  <app-pagination
-    [currentPage]="currentPage"
-    [itemsPerPage]="itemsPerPage"
-    [totalItems]="searchData.length"
-    (pageChange)="onPageChange($event)">
-  </app-pagination>
+    <!-- <img src="../../assets/images/stixis.png" alt="stixis"> -->
+
+    <div class="col-12">
+      <nav aria-label="Page navigation">
+        <ul class="pagination pagination-sm justify-content-end pe-3">
+          <app-pagination
+          [currentPage]="currentPage"
+          [itemsPerPage]="itemsPerPage"
+          [totalItems]="searchData.length"
+          (pageChange)="onPageChange($event)">
+        </app-pagination>
+        </ul>
+      </nav>
+    </div>
+
+    
+  </div>
 </div>
+</div>
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="editEmployeeModal" tabindex="-1" aria-labelledby="editEmployeemodal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" >Edit Employee</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="container">         
+          <form [formGroup]="editForm" (ngSubmit)="onEditSubmit()">
+           <!-- Employee Id -->
+           
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="employeeId">Employee ID <span
+              class="mandatory">*</span> :</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="text" formControlName="employeeId" class="form-control" />
+                  <div *ngIf="editForm.get('employeeId')!.hasError('required') && editForm.get('employeeId')!.touched"
+                    class="alert alert-danger mt-1">
+                    Employee ID is required.
+                  </div>     
+                </div> 
+              </div>
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="firstName">First Name:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="text" formControlName="firstName" class="form-control" />
+                  <div *ngIf="editForm.get('firstName')!.hasError('required') && editForm.get('firstName')!.touched"
+                    class="alert alert-danger mt-1">
+                    First Name is required.
+                  </div>    
+                </div> 
+              </div>
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="lastName">Last Name:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="text" formControlName="lastName" class="form-control" />
+                  <div *ngIf="editForm.get('lastName')!.hasError('required') && editForm.get('lastName')!.touched"
+                  class="alert alert-danger mt-1">
+                  Last Name is required.
+                </div> 
+                </div> 
+              </div>
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="email">Email:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="text" formControlName="email" class="form-control" />
+                  <div *ngIf="editForm.get('email')!.hasError('required') && editForm.get('email')!.touched"
+                  class="alert alert-danger mt-1">
+                  Email is required.
+                </div>
+                <div *ngIf="editForm.get('email')!.hasError('email') && editForm.get('email')!.touched"
+                  class="alert alert-danger mt-1">
+                  Please enter a valid email address.
+                </div> 
+                </div> 
+              </div>
+
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="mobileNumber">Mobile Number:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="text" formControlName="mobileNumber" class="form-control" />
+
+                  <div *ngIf="editForm.get('mobileNumber')!.hasError('required') && editForm.get('mobileNumber')!.touched"
+                    class="alert alert-danger mt-1">
+                    Mobile Number is required.
+                   </div>
+                </div> 
+              </div>
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="dateOfBirth">Date of Birth:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="date" [value]="this.editForm.get('dateOfBirth')?.value" formControlName="dateOfBirth" class="form-control" />
+
+                  <div *ngIf="editForm.get('dateOfBirth')!.hasError('required') && editForm.get('dateOfBirth')!.touched"
+                class="alert alert-danger mt-1">
+                Date of Birth is required.
+              </div>
+                </div> 
+              </div>
+
+
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="dateOfJoining">Date of Joining:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="date" value="this.editForm.get('dateOfJoining')?.value" formControlName="dateOfJoining" class="form-control" />
+
+                  <div *ngIf="editForm.get('dateOfJoining')!.hasError('required') && editForm.get('dateOfJoining')!.touched"
+                  class="alert alert-danger mt-1">
+                  Date of Joining is required.
+                </div>
+                </div> 
+              </div>
+
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="photo">Photo:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <img *ngIf="editForm.get('photo')" [src]="getPhotoUrl(editForm.get('photo')?.value)" alt="Employee Photo" style="max-width: 50px; max-height: 50px;">
+                  <input *ngIf="!editForm.get('photo')" type="image" formControlName="photo" (change)="onFileChange($event)"/>
+                  <div *ngIf="editForm.get('photo')!.hasError('required') && editForm.get('photo')!.touched"
+                class="alert alert-danger mt-1">
+                Photo is required.
+              </div>
+                </div> 
+              </div>  
+
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="department">Department:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <select formControlName="department" class="form-select">
+                    <option *ngFor="let dept of departments" [ngValue]="dept">{{ dept.departmentName }}</option>
+                  </select>
+                  <div *ngIf="editForm.get('department')!.hasError('required') && editForm.get('department')!.touched"
+                    class="alert alert-danger mt-1">
+                    Department is required.
+                  </div>
+                </div> 
+              </div> 
+
+
+
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="password">Password:</label> 
+                </div>
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <input type="password" formControlName="password" class="form-control" />
+                  <div *ngIf="editForm.get('password')!.hasError('required') && editForm.get('password')!.touched"
+                    class="alert alert-danger mt-1">
+                    Password is required.
+                  </div>
+                </div> 
+              </div> 
+        
+        
+            
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary " data-bs-dismiss="modal" (click)="onEditSubmit()" [disabled]="editForm.invalid">Submit</button>
+        <button type="button" class="btn btn-secondary">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="confrimDelete" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="confrimdelete" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">       
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h1 class="modal-title fs-5" >Confirm sure want to delete ?</h1>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary px-4" (click)="deleteRecord()">Yes</button>
+        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">No</button>        
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <app-footer></app-footer>

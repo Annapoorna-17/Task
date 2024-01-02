@@ -9,7 +9,7 @@
 /* Style for the search container */
 .search-container {
   flex: 1; /* Take the remaining vertical space */
-  margin: 20px;
+  margin: 20px 0px;
 }
 
 /* Style for the search form elements */

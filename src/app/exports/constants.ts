@@ -1,5 +1,5 @@
 export interface Employee{
-   employeeId:number,
+    employeeId:number,
     firstName:String,
     lastName:String,
     email:String,

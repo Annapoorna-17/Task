@@ -3,9 +3,26 @@
   background-color: #343a40; 
   color: white;
   padding: 15px;
+  padding-left: 1.5rem;
+
+  > ul{
+    list-style: none;
+    > li{
+      > a{ padding: 0.3rem 0rem;
+        font-size: 1rem;
+        display: block;
+        text-decoration: none;
+        color: #fff;
+       }
+    }
+  }
 }
 
-.employee-list h5 {
+.sidebar a:hover{
+  color: #ffc107;
+}
+
+/*.employee-list h5 {
   color: #adb5bd;
 }
 
@@ -23,8 +40,8 @@
 .logout a {
   color: #dc3545; 
   text-decoration: none;
-}
+} 
 
 .logout a:hover {
   text-decoration: underline;
-}
+}*/

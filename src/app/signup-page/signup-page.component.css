@@ -2,13 +2,18 @@
 
 .container {
     width: 100%;
-    margin: auto;
-    border: 1px solid #ccc;
-    padding: 20px;
+    
   }
+
+  .signup{  border: 1px solid #ccc; padding: 20px;  box-shadow: 1px 3px 5px 2px #e0e0e0;}
   
   .form-group {
     margin-bottom: 15px;
+  }
+
+  .required-fields::after{
+    content: "*";
+    color:red
   }
   
   /* .mat-form-field {

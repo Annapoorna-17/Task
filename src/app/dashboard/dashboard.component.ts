@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { EmployeeService } from '../api/api.service';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { Employee } from '../exports/constants';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Department, Employee, Role } from '../exports/constants';
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { DatePipe } from '@angular/common';
@@ -15,8 +15,31 @@ export class DashboardComponent implements OnInit {
   currentUserName: string | undefined;
   employees: Employee[] = []; 
   dataToDisplay:Employee[] = [];
+  editForm!: FormGroup;
+  departments:Department[]=[];
+  oe:Employee={
+    employeeId: 0,
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    mobileNumber: 0,
+    dateOfBirth: null,
+    dateOfJoining: null,
+    photo: null,
+    role:Role.USER,
+    department: null
+  };
  
+ editEmployee(item:Employee){
+  this.oe=item;
+  console.log(this.oe);
+  this.editForm.patchValue(this.oe);
+  this.editForm.get('dateOfJoining')?.setValue(this.datePipe.transform(this.oe.dateOfJoining,'yyyy-MM-dd'));
+  this.editForm.get('dateOfBirth')?.setValue(this.datePipe.transform(this.oe.dateOfBirth,'yyyy-MM-dd'));
 
+  console.log(this.editForm)
+ }
 
   onNavigateToEmployeeList(employeeData: Employee[]) {
     console.log('Received employee data:', employeeData);
@@ -44,12 +67,14 @@ export class DashboardComponent implements OnInit {
   });
   searchData: Employee[] = [];
   currentPage: number = 1;
-  itemsPerPage: number = 2;
+  itemsPerPage: number = 1;
 
   constructor(private apiService: EmployeeService,
     private router:Router, 
     private sanitizer:DomSanitizer,
-    private datePipe:DatePipe) { }
+    private datePipe:DatePipe,
+    private fb:FormBuilder,
+    private employeeService:EmployeeService) { }
 
   getPhotoUrl(photo: string | File): SafeUrl {
     if (photo instanceof File) {
@@ -84,7 +109,50 @@ export class DashboardComponent implements OnInit {
   ngOnInit() {
     this.initializeForm();
     this.currentUserName=sessionStorage.getItem('currentUser')||undefined;
+    this.editForm = this.fb.group({
+      employeeId:[{value:'',disabled:true},Validators.required],
+      firstName: ['', Validators.required],
+      lastName: ['', Validators.required],
+      email: [{ value: ''}, [Validators.required, Validators.email]],
+      mobileNumber: ['', Validators.required],
+      dateOfBirth: ['2024-01-02', Validators.required],
+      dateOfJoining: ['2024-01-02', Validators.required],
+      department: [{ value: null }, Validators.required],
+      password: [{ value: '' }, Validators.required],
+      photo:[{ value: '' }, Validators.required]
+    });
+    this.employeeService.getDepartments().subscribe((departments) => {
+      this.departments = departments;
+    });
 
+  }
+  onFileChange(event: any) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    this.editForm.patchValue({ file });
+  }
+
+  onEditSubmit() {
+    if (this.editForm.valid) {
+      const editedEmployeeData: Employee = this.editForm.value;
+      // editedEmployeeData.employeeId=this.oe.employeeId;
+      console.log(editedEmployeeData)
+     
+   
+
+    // console.log(editedEmployeeData)
+    //   this.employeeService.updateEmployee(editedEmployeeData).subscribe(
+    //     (response) => {
+    //       console.log('Employee updated successfully:', response);
+    //       this.editForm.patchValue(response);
+          
+    //       this.router.navigate(['/dashboard']);
+    //     },
+    //     (error) => {
+    //       console.error('Error updating employee:', error);
+
+    //     }
+    //   );
+    }
   }
 
   initializeForm() {
@@ -208,22 +276,28 @@ export class DashboardComponent implements OnInit {
     }
     this.dataToDisplay = this.searchData;
   }
-  editEmployee(employeeId: number) {
-    this.router.navigate(['/edit', employeeId]);
-  }
+  // editEmployee(employeeId: number) {
+  //   this.router.navigate(['/edit', employeeId]);
+  // }
   
-  deleteRecord(employeeId: number) {
+  deleteRecord() {
+    console.log(this.deleteId);
     
-    this.apiService.deleteEmployee(employeeId).subscribe(
-      () => {
-       console.log("user deleted successfully!!", employeeId);
-        // Remove the deleted record from searchData
-        this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
-      },
-      (error) => {
-        console.error('Delete error:', error);
-      }
-    );
+    // this.apiService.deleteEmployee(employeeId).subscribe(
+    //   () => {
+    //    console.log("user deleted successfully!!", employeeId);
+    //     // Remove the deleted record from searchData
+    //     this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
+    //   },
+    //   (error) => {
+    //     console.error('Delete error:', error);
+    //   }
+    // );
+  }
+  deleteId:number=0;
+  passId(id:number){
+    this.deleteId=id;
+
   }
   
 

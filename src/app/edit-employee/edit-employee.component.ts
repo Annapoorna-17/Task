@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Department, Employee } from '../exports/constants';
 import { EmployeeService } from '../api/api.service';
+import { timeInterval } from 'rxjs';
 
 @Component({
   selector: 'app-employee-edit',
@@ -11,7 +12,7 @@ import { EmployeeService } from '../api/api.service';
 })
 export class EditEmployeeComponent implements OnInit {
   editForm!: FormGroup;
-  departments: Department[] = []; // Assuming you have a list of departments
+  departments: Department[] = []; 
   oe:any=null;
 
   constructor(
@@ -25,18 +26,17 @@ export class EditEmployeeComponent implements OnInit {
   ngOnInit() {
     // Initialize the form
     this.editForm = this.fb.group({
+      employeeId:[{value:'',disabled:true},Validators.required],
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
-      email: [{ value: '', disabled: true }, [Validators.required, Validators.email]],
+      email: [{ value: ''}, [Validators.required, Validators.email]],
       mobileNumber: ['', Validators.required],
-      dateOfBirth: [{ value: '', disabled: true }, Validators.required],
-      dateOfJoining: [{ value: '', disabled: true }, Validators.required],
-      department: [{ value: null, disabled: true }, Validators.required],
-      password: [{ value: '', disabled: true }, Validators.required],
-  
+      dateOfBirth: [{ value: '' }, Validators.required],
+      dateOfJoining: [{ value: '' }, Validators.required],
+      department: [{ value: null }, Validators.required],
+      password: [{ value: '' }, Validators.required],
+      photo:[{ value: '' }, Validators.required]
     });
-    this.editForm.addControl('photo', this.fb.control(null, Validators.required));
-
     this.employeeService.getDepartments().subscribe((departments) => {
       this.departments = departments;
     });
@@ -82,27 +82,24 @@ export class EditEmployeeComponent implements OnInit {
   onSubmit() {
     if (this.editForm.valid) {
       const editedEmployeeData: Employee = this.editForm.value;
+      editedEmployeeData.employeeId=this.oe.employeeId;
+      console.log(editedEmployeeData)
      
-    editedEmployeeData.employeeId=this.oe.employeeId;
-    editedEmployeeData.email=this.oe.email;
-    editedEmployeeData.department=this.oe.department;
-    editedEmployeeData.role=this.oe.role;
-    editedEmployeeData.dateOfBirth=this.oe.dateOfBirth;
-    editedEmployeeData.dateOfJoining=this.oe.dateOfJoining;
-    editedEmployeeData.password=this.oe.password;
+   
 
-    console.log(editedEmployeeData)
-      this.employeeService.updateEmployee(editedEmployeeData).subscribe(
-        (response) => {
-          console.log('Employee updated successfully:', response);
+    // console.log(editedEmployeeData)
+    //   this.employeeService.updateEmployee(editedEmployeeData).subscribe(
+    //     (response) => {
+    //       console.log('Employee updated successfully:', response);
+    //       this.editForm.patchValue(response);
+          
+    //       this.router.navigate(['/dashboard']);
+    //     },
+    //     (error) => {
+    //       console.error('Error updating employee:', error);
 
-          this.router.navigate(['/dashboard']);
-        },
-        (error) => {
-          console.error('Error updating employee:', error);
-
-        }
-      );
+    //     }
+    //   );
     }
   }
 }
