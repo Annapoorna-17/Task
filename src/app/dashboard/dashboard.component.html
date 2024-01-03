@@ -27,7 +27,7 @@
       </div>  
    
       <div class="col-12">  
-    <table *ngIf="dataToDisplay.length > 0" class="employee-table">
+    <table *ngIf="dataToDisplay.length > 0  " class="employee-table">
       <!-- Table header -->
       <thead>
         <tr>
@@ -40,12 +40,13 @@
           <th>Photo</th>
           <th>Department</th>
           <th>Joined Date</th>
+          <th>Status</th>
           <th>Action</th>
         </tr>
       </thead>
       <!-- Table body -->
       <tbody>
-        <tr *ngFor="let item of dataToDisplay | slice:(currentPage - 1) * itemsPerPage : currentPage * itemsPerPage; let i = index">
+        <tr *ngFor="let item of dataToDisplay | paginate: { itemsPerPage: itemsPerPage, currentPage: currentPage } let i = index">
           <td>{{ i + 1 }}</td>
           <td>{{ item.employeeId }}</td>
           <td>{{ item.firstName }}</td>
@@ -56,6 +57,7 @@
           </td>
           <td>{{ item.department?.departmentName }}</td>
           <td>{{ item.dateOfJoining | date }}</td>
+          <td>{{item.deleted? 'Inactive': 'Active' }}</td>
           <td>
             <!-- Edit button linking to the update API -->
             <a role="button" class="me-1" (click)="editEmployee(item)" data-bs-toggle="modal" data-bs-target="#editEmployeeModal" > <i class="fa fa-pencil-square-o fs-5"></i> </a>
@@ -70,16 +72,17 @@
     </div>
 
     <!-- <img src="../../assets/images/stixis.png" alt="stixis"> -->
-
-    <div class="col-12">
+    
+    <div *ngIf="dataToDisplay.length>0" class="col-12">
       <nav aria-label="Page navigation">
         <ul class="pagination pagination-sm justify-content-end pe-3">
-          <app-pagination
+          <pagination-controls (pageChange)="currentPage = $event"></pagination-controls>
+          <!-- <app-pagination
           [currentPage]="currentPage"
           [itemsPerPage]="itemsPerPage"
-          [totalItems]="searchData.length"
+          [totalItems]="dataToDisplay.length"
           (pageChange)="onPageChange($event)">
-        </app-pagination>
+        </app-pagination> -->
         </ul>
       </nav>
     </div>
@@ -207,6 +210,24 @@
                 </div> 
               </div>
 
+              <div class="row mb-2">
+                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
+                  <label  class="col-form-label"  for="department">Department:</label> 
+                </div>
+                
+                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
+                  <!-- <p>{{deptId}}</p>
+                  <p>{{oe.employeeId}}</p> -->
+                  <select formControlName="department" class="form-select">
+                    <option *ngFor="let dept of departments" [value]="dept.departmentId">{{ dept.departmentName }}</option>
+                  </select>
+                  <div *ngIf="editForm.get('department')!.hasError('required') && editForm.get('department')!.touched"
+                    class="alert alert-danger mt-1">
+                    Department is required.
+                  </div>
+                </div> 
+              </div> 
+
 
               <div class="row mb-2">
                 <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
@@ -214,7 +235,7 @@
                 </div>
                 <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
                   <img *ngIf="editForm.get('photo')" [src]="getPhotoUrl(editForm.get('photo')?.value)" alt="Employee Photo" style="max-width: 50px; max-height: 50px;">
-                  <input *ngIf="!editForm.get('photo')" type="image" formControlName="photo" (change)="onFileChange($event)"/>
+                  <!-- <input type="file" formControlName="photo" (change)="onFileChange($event)"/> -->
                   <div *ngIf="editForm.get('photo')!.hasError('required') && editForm.get('photo')!.touched"
                 class="alert alert-danger mt-1">
                 Photo is required.
@@ -223,20 +244,7 @@
               </div>  
 
 
-              <div class="row mb-2">
-                <div class="col-xl-4 col-lg-4 col-md-4 col-12 text-md-end"> 
-                  <label  class="col-form-label"  for="department">Department:</label> 
-                </div>
-                <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
-                  <select formControlName="department" class="form-select">
-                    <option *ngFor="let dept of departments" [ngValue]="dept">{{ dept.departmentName }}</option>
-                  </select>
-                  <div *ngIf="editForm.get('department')!.hasError('required') && editForm.get('department')!.touched"
-                    class="alert alert-danger mt-1">
-                    Department is required.
-                  </div>
-                </div> 
-              </div> 
+             
 
 
 

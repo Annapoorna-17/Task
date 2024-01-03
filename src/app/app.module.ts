@@ -27,6 +27,7 @@ import { NewPasswordComponent } from './new-password-page/new-password-page.comp
 import { EditEmployeeComponent } from './edit-employee/edit-employee.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { CommonModule, DatePipe } from '@angular/common';
+import { NgxPaginationModule } from 'ngx-pagination';
 
 @NgModule({
   declarations: [
@@ -56,7 +57,8 @@ import { CommonModule, DatePipe } from '@angular/common';
     MatButtonModule,
     MatIconModule,
     BrowserAnimationsModule,
-    HttpClientModule
+    HttpClientModule,
+    NgxPaginationModule
   ],
   providers: [ {provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true},DatePipe,CommonModule ],
   bootstrap: [AppComponent]

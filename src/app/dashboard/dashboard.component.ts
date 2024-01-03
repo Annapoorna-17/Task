@@ -13,11 +13,13 @@ import { DatePipe } from '@angular/common';
 })
 export class DashboardComponent implements OnInit {
   currentUserName: string | undefined;
-  employees: Employee[] = []; 
-  dataToDisplay:Employee[] = [];
+  employees: Employee[] = [];
+  dataToDisplay: Employee[] = [];
   editForm!: FormGroup;
-  departments:Department[]=[];
-  oe:Employee={
+  departments: Department[] = [];
+  deptId: number | undefined = 0;
+
+  oe: Employee = {
     employeeId: 0,
     firstName: "",
     lastName: "",
@@ -27,19 +29,11 @@ export class DashboardComponent implements OnInit {
     dateOfBirth: null,
     dateOfJoining: null,
     photo: null,
-    role:Role.USER,
-    department: null
+    role: Role.USER,
+    department: null,
+    deleted: false,
   };
- 
- editEmployee(item:Employee){
-  this.oe=item;
-  console.log(this.oe);
-  this.editForm.patchValue(this.oe);
-  this.editForm.get('dateOfJoining')?.setValue(this.datePipe.transform(this.oe.dateOfJoining,'yyyy-MM-dd'));
-  this.editForm.get('dateOfBirth')?.setValue(this.datePipe.transform(this.oe.dateOfBirth,'yyyy-MM-dd'));
-
-  console.log(this.editForm)
- }
+  selectedDept: any;
 
   onNavigateToEmployeeList(employeeData: Employee[]) {
     console.log('Received employee data:', employeeData);
@@ -47,8 +41,22 @@ export class DashboardComponent implements OnInit {
     this.dataToDisplay = [...this.employees];
     console.log('Data to display:', this.dataToDisplay);
   }
-  
 
+  editEmployee(item: Employee) {
+    this.oe = item;
+    console.log(this.oe);
+    // this.deptId=this.oe.department?.departmentId;
+    // this.editForm.get("department")?.setValue(this.deptId);
+    // console.log(this.oe.department?.departmentId);
+    // this.selectedDept=this.oe.department;
+    // this.editForm.patchValue(this.oe);
+    this.editForm.patchValue(item);
+    this.editForm.get('department')?.setValue(item.department?.departmentId);
+    this.editForm.get('dateOfJoining')?.setValue(this.datePipe.transform(this.oe.dateOfJoining, 'yyyy-MM-dd'));
+    this.editForm.get('dateOfBirth')?.setValue(this.datePipe.transform(this.oe.dateOfBirth, 'yyyy-MM-dd'));
+    console.log(this.editForm.get('department')?.value);
+    console.log(this.editForm);
+  }
 
   searchOptions: string[] = [
     'Employee ID',
@@ -68,20 +76,29 @@ export class DashboardComponent implements OnInit {
   searchData: Employee[] = [];
   currentPage: number = 1;
   itemsPerPage: number = 1;
-
+  // this.dataToDisplay.length>10? 5:10
   constructor(private apiService: EmployeeService,
-    private router:Router, 
-    private sanitizer:DomSanitizer,
-    private datePipe:DatePipe,
-    private fb:FormBuilder,
-    private employeeService:EmployeeService) { }
+    private router: Router,
+    private sanitizer: DomSanitizer,
+    private datePipe: DatePipe,
+    private fb: FormBuilder,
+    private employeeService: EmployeeService) { }
+
+  // private getBase64(file: File): Promise<string | ArrayBuffer | null> {
+  //     return new Promise((resolve, reject) => {
+  //       const reader = new FileReader();
+  //       reader.readAsDataURL(file);
+  //       reader.onload = () => resolve(reader.result);
+  //       reader.onerror = (error) => reject(error);
+  //     });
+  //   }  
 
   getPhotoUrl(photo: string | File): SafeUrl {
     if (photo instanceof File) {
       // Handle the case where photo is a File object (e.g., read as base64)
       const reader = new FileReader();
       reader.readAsDataURL(photo);
-  
+
       reader.onload = () => {
         const base64Image = reader.result as string;
         const dataUrl = `data:image/png;base64,${base64Image}`;
@@ -89,7 +106,7 @@ export class DashboardComponent implements OnInit {
         // console.log('Data URL:', dataUrl);
         return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
       };
-  
+
       // Return an initial value or handle asynchronous loading
       return 'loading...';
     } else if (typeof photo === 'string') {
@@ -99,31 +116,33 @@ export class DashboardComponent implements OnInit {
       // console.log('Data URL:', dataUrl);
       return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
     }
-  
+
     // Return a default image URL or handle other cases
     return this.sanitizer.bypassSecurityTrustUrl('../../assets/images/stixis.png');
   }
-  
 
-  
+  createForm() {
+    this.editForm = this.fb.group({
+      employeeId: [{ value: null, disabled: true }, Validators.required],
+      firstName: [null, Validators.required],
+      lastName: [null, Validators.required],
+      email: [null, [Validators.required, Validators.email]],
+      password: [null, Validators.required],
+      mobileNumber: [null, Validators.required],
+      dateOfBirth: [null],
+      dateOfJoining: [null],
+      photo: [null],
+      department: [null, Validators.required],
+    });
+  }
+
   ngOnInit() {
     this.initializeForm();
-    this.currentUserName=sessionStorage.getItem('currentUser')||undefined;
-    this.editForm = this.fb.group({
-      employeeId:[{value:'',disabled:true},Validators.required],
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      email: [{ value: ''}, [Validators.required, Validators.email]],
-      mobileNumber: ['', Validators.required],
-      dateOfBirth: ['2024-01-02', Validators.required],
-      dateOfJoining: ['2024-01-02', Validators.required],
-      department: [{ value: null }, Validators.required],
-      password: [{ value: '' }, Validators.required],
-      photo:[{ value: '' }, Validators.required]
-    });
+    this.currentUserName = sessionStorage.getItem('currentUser') || undefined;
     this.employeeService.getDepartments().subscribe((departments) => {
       this.departments = departments;
     });
+    this.createForm();
 
   }
   onFileChange(event: any) {
@@ -134,24 +153,25 @@ export class DashboardComponent implements OnInit {
   onEditSubmit() {
     if (this.editForm.valid) {
       const editedEmployeeData: Employee = this.editForm.value;
-      // editedEmployeeData.employeeId=this.oe.employeeId;
-      console.log(editedEmployeeData)
-     
-   
+      editedEmployeeData.employeeId=this.oe.employeeId;
+      editedEmployeeData.dateOfBirth=this.datePipe.transform(editedEmployeeData.dateOfBirth,'MM/dd/yyyy');
+      editedEmployeeData.dateOfJoining=this.datePipe.transform(editedEmployeeData.dateOfJoining,'MM/dd/yyyy')
+      editedEmployeeData.deleted=this.oe.deleted;
+      editedEmployeeData.department=this.oe.department;
+      editedEmployeeData.role=this.oe.role;
+      console.log(editedEmployeeData);
+      this.employeeService.updateEmployee(editedEmployeeData).subscribe(
+        (response) => {
+          console.log('Employee updated successfully:', response);
+          this.editForm.patchValue(response);
 
-    // console.log(editedEmployeeData)
-    //   this.employeeService.updateEmployee(editedEmployeeData).subscribe(
-    //     (response) => {
-    //       console.log('Employee updated successfully:', response);
-    //       this.editForm.patchValue(response);
-          
-    //       this.router.navigate(['/dashboard']);
-    //     },
-    //     (error) => {
-    //       console.error('Error updating employee:', error);
+          this.router.navigate(['/dashboard']);
+        },
+        (error) => {
+          console.error('Error updating employee:', error);
 
-    //     }
-    //   );
+        }
+      );
     }
   }
 
@@ -216,9 +236,9 @@ export class DashboardComponent implements OnInit {
         );
         break;
 
-      case 'Department'  :
+      case 'Department':
         this.apiService.getEmployeeByDepartmentId(searchTerm).subscribe(
-          (data:any)=>{
+          (data: any) => {
             console.log(data)
             this.searchData = [...data];
           },
@@ -228,10 +248,10 @@ export class DashboardComponent implements OnInit {
         );
         break;
 
-        case 'Date of Joining'  :
+      case 'Date of Joining':
         this.apiService.findByDateOfJoining(searchTerm).subscribe(
-          (data:any)=>{
-            this.searchData= [data];
+          (data: any) => {
+            this.searchData = [data];
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -239,36 +259,36 @@ export class DashboardComponent implements OnInit {
         );
         break;
 
-        case 'Date Range':
+      case 'Date Range':
         const startDate = formData.startDate;
         const endDate = formData.endDate;
         console.log(startDate)
         console.log(endDate)
 
         if (startDate && endDate) {
-        const formattedStartDate = this.datePipe.transform(startDate, 'yyyy-MM-dd');
-        const formattedEndDate = this.datePipe.transform(endDate, 'yyyy-MM-dd');
-        console.log(formattedStartDate)
-        console.log(formattedEndDate)
+          const formattedStartDate = this.datePipe.transform(startDate, 'yyyy-MM-dd');
+          const formattedEndDate = this.datePipe.transform(endDate, 'yyyy-MM-dd');
+          console.log(formattedStartDate)
+          console.log(formattedEndDate)
 
-        if (formattedStartDate && formattedEndDate) {
-          this.apiService.findAllByDateOfJoiningBetween(formattedStartDate, formattedEndDate).subscribe(
-            (data: any) => {
-              this.searchData = [...data];
-            },
-            (error: any) => {
-              console.error('Error fetching data', error);
-            }
-          );
+          if (formattedStartDate && formattedEndDate) {
+            this.apiService.findAllByDateOfJoiningBetween(formattedStartDate, formattedEndDate).subscribe(
+              (data: any) => {
+                this.searchData = [...data];
+              },
+              (error: any) => {
+                console.error('Error fetching data', error);
+              }
+            );
+          } else {
+            console.error('Invalid start date or end date format');
+          }
         } else {
-          console.error('Invalid start date or end date format');
-        }
-        } else {
-        console.error('Start date and end date are required');
+          console.error('Start date and end date are required');
         }
         break;
 
-    
+
 
       default:
         console.error('Invalid search option');
@@ -279,27 +299,27 @@ export class DashboardComponent implements OnInit {
   // editEmployee(employeeId: number) {
   //   this.router.navigate(['/edit', employeeId]);
   // }
-  
+
   deleteRecord() {
     console.log(this.deleteId);
-    
-    // this.apiService.deleteEmployee(employeeId).subscribe(
-    //   () => {
-    //    console.log("user deleted successfully!!", employeeId);
-    //     // Remove the deleted record from searchData
-    //     this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
-    //   },
-    //   (error) => {
-    //     console.error('Delete error:', error);
-    //   }
-    // );
+
+    this.apiService.deleteEmployee(this.deleteId).subscribe(
+      () => {
+        console.log("user deleted successfully!!", this.deleteId);
+        // Remove the deleted record from searchData
+        // this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
+      },
+      (error) => {
+        console.error('Delete error:', error);
+      }
+    );
   }
-  deleteId:number=0;
-  passId(id:number){
-    this.deleteId=id;
+  deleteId: number = 0;
+  passId(id: number) {
+    this.deleteId = id;
 
   }
-  
+
 
   onPageChange(page: number) {
     // Handle page change

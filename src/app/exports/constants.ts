@@ -7,9 +7,11 @@ export interface Employee{
     mobileNumber:number,
     dateOfBirth:string| null,
     dateOfJoining:string | null,
+    deleted:boolean,
     photo:string | null,
     role:Role,
-    department:Department | null
+    department:Department | null,
+   
     
 }
 export enum Role {
@@ -19,7 +21,7 @@ export enum Role {
   
 
 export interface Department{
-    departmentId:Number
+    departmentId:number
     departmentName:String
 }
 

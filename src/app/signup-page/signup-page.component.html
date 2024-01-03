@@ -4,6 +4,7 @@
   <form [formGroup]="signupForm" #signup="ngForm" (ngSubmit)="onSubmit(signup)" class="mt-5">
     <div class="row justify-content-center">
       <div class="col-md-6 signup">
+        <h1 class="mb-2 text-center">Welcome to Stixis Employee Management System</h1><br><hr/>
         <h2 class="mb-4 text-center">Sign Up</h2>
   
         <div class="form-group">
@@ -75,17 +76,9 @@
         </div>
   
         <div class="form-group">
-          <!-- <mat-form-field appearance="fill">
-            <mat-label class="required-fields">Date Of Birth</mat-label>
-            <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth" />
-            <mat-hint>Select Date of Birth</mat-hint>
-            <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
-            <mat-datepicker #dobPicker></mat-datepicker>           
-          </mat-form-field> -->
-
-          <input type="date" id="start" class="form-control" name="fromDate" />
-					
-
+          
+          <label class="required-fields" for="dateOfBirth">Date Of Birth:</label>
+          <input type="date" class="form-control" formControlName="dateOfBirth" />	
           <div *ngIf="signupForm.get('dateOfBirth')!.hasError('required') && signupForm.get('dateOfBirth')!.touched"
             class="alert alert-danger mt-1">
             Date of Birth is required.
@@ -93,15 +86,8 @@
         </div>
         
         <div class="form-group">
-          <!-- <mat-form-field>
-            <mat-label class="required-fields">Date of Joining</mat-label>
-            <input matInput [matDatepicker]="dojPicker" formControlName="dateOfJoining"/>
-            <mat-datepicker-toggle matSuffix [for]="dojPicker"></mat-datepicker-toggle>
-            <mat-datepicker #dojPicker></mat-datepicker>
-            <mat-hint>Select Date of Joining</mat-hint>
-          </mat-form-field> -->
-          <input type="date" id="start" class="form-control" name="toDate" />
-
+          <label class="required-fields" for="dateOfJoining">Date Of Joining:</label>
+          <input type="date" class="form-control" formControlName="dateOfJoining" />
           <div *ngIf="signupForm.get('dateOfJoining')!.hasError('required') && signupForm.get('dateOfJoining')!.touched"
             class="alert alert-danger mt-1">
             Date of Joining is required.
