@@ -75,7 +75,7 @@ export class DashboardComponent implements OnInit {
   });
   searchData: Employee[] = [];
   currentPage: number = 1;
-  itemsPerPage: number = 1;
+  itemsPerPage: number = 10;
   // this.dataToDisplay.length>10? 5:10
   constructor(private apiService: EmployeeService,
     private router: Router,
@@ -139,6 +139,9 @@ export class DashboardComponent implements OnInit {
   ngOnInit() {
     this.initializeForm();
     this.currentUserName = sessionStorage.getItem('currentUser') || undefined;
+    this.apiService.getAllEmployees().subscribe((employees)=>{
+      this.dataToDisplay=employees;
+    })
     this.employeeService.getDepartments().subscribe((departments) => {
       this.departments = departments;
     });
