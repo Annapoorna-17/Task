@@ -83,8 +83,8 @@ export class SignupPageComponent implements OnInit {
     const formData: Employee = { ...this.signupForm.value };
 
     // Format dateOfBirth and dateOfJoining without timestamp
-    formData.dateOfBirth = this.datePipe.transform(formData!.dateOfBirth, 'MM/dd/yyyy');
-    formData.dateOfJoining = this.datePipe.transform(formData.dateOfJoining, 'MM/dd/yyyy');
+    formData.dateOfBirth = this.datePipe.transform(formData!.dateOfBirth, 'dd/MM/yyyy');
+    formData.dateOfJoining = this.datePipe.transform(formData.dateOfJoining, 'dd/MM/yyyy');
 
     // Check if the photo is not empty
     if (this.photo) {

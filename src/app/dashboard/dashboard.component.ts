@@ -5,6 +5,7 @@ import { Department, Employee, Role } from '../exports/constants';
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { DatePipe } from '@angular/common';
+import { timeInterval, timeout } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -18,6 +19,15 @@ export class DashboardComponent implements OnInit {
   editForm!: FormGroup;
   departments: Department[] = [];
   deptId: number | undefined = 0;
+  updatePhoto!: String;
+  selectedFile: File | null = null;
+
+
+  getAllEmployees(){
+    this.apiService.getAllEmployees().subscribe((employees)=>{
+      this.dataToDisplay=employees;
+    })
+  }
 
   oe: Employee = {
     employeeId: 0,
@@ -57,6 +67,33 @@ export class DashboardComponent implements OnInit {
     console.log(this.editForm.get('department')?.value);
     console.log(this.editForm);
   }
+  onEditSubmit() {
+    if (this.editForm.valid) {
+      const editedEmployeeData: Employee = this.editForm.value;
+      editedEmployeeData.employeeId=this.oe.employeeId;
+      editedEmployeeData.dateOfBirth=this.datePipe.transform(editedEmployeeData.dateOfBirth,'MM/dd/yyyy');
+      editedEmployeeData.dateOfJoining=this.datePipe.transform(editedEmployeeData.dateOfJoining,'MM/dd/yyyy')
+      editedEmployeeData.deleted=this.oe.deleted;
+      editedEmployeeData.department = this.departments.find(dept =>
+        dept.departmentId === (this.editForm.get('department')?.value ?? null)
+      ) ?? null;      
+     
+      editedEmployeeData.role=this.oe.role;
+      console.log(editedEmployeeData);
+      this.employeeService.updateEmployee(editedEmployeeData).subscribe(
+        (response) => {
+          console.log('Employee updated successfully:', response);
+          this.editForm.patchValue(response);
+          this.getAllEmployees();
+          this.router.navigate(['/dashboard']);
+        },
+        (error) => {
+          console.error('Error updating employee:', error);
+
+        }
+      );
+    }
+  }
 
   searchOptions: string[] = [
     'Employee ID',
@@ -84,14 +121,38 @@ export class DashboardComponent implements OnInit {
     private fb: FormBuilder,
     private employeeService: EmployeeService) { }
 
-  // private getBase64(file: File): Promise<string | ArrayBuffer | null> {
-  //     return new Promise((resolve, reject) => {
-  //       const reader = new FileReader();
-  //       reader.readAsDataURL(file);
-  //       reader.onload = () => resolve(reader.result);
-  //       reader.onerror = (error) => reject(error);
-  //     });
-  //   }  
+    onFileChange(event: any) {
+      const fileInput = event.target;
+  
+      if (fileInput.files && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        this.getBase64(file).then(
+          (base64String) => {
+            // Ensure that base64String is a string before using replace
+            if (typeof base64String === 'string') {
+              this.updatePhoto = base64String.replace(/^data:image\/[a-z]+;base64,/, '');
+              this.editForm.get('photo')?.patchValue(this.updatePhoto);
+            } else {
+              console.error('Invalid base64 string');
+              alert('Error converting photo to base64');
+            }
+          },
+          (error) => {
+            console.error('Error converting photo to base64:', error);
+            alert('Error converting photo to base64');
+          }
+        );
+      }
+    }  
+
+  private getBase64(file: File): Promise<string | ArrayBuffer | null> {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = (error) => reject(error);
+      });
+    }  
 
   getPhotoUrl(photo: string | File): SafeUrl {
     if (photo instanceof File) {
@@ -139,44 +200,15 @@ export class DashboardComponent implements OnInit {
   ngOnInit() {
     this.initializeForm();
     this.currentUserName = sessionStorage.getItem('currentUser') || undefined;
-    this.apiService.getAllEmployees().subscribe((employees)=>{
-      this.dataToDisplay=employees;
-    })
+   this.getAllEmployees();
     this.employeeService.getDepartments().subscribe((departments) => {
       this.departments = departments;
     });
     this.createForm();
 
   }
-  onFileChange(event: any) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    this.editForm.patchValue({ file });
-  }
-
-  onEditSubmit() {
-    if (this.editForm.valid) {
-      const editedEmployeeData: Employee = this.editForm.value;
-      editedEmployeeData.employeeId=this.oe.employeeId;
-      editedEmployeeData.dateOfBirth=this.datePipe.transform(editedEmployeeData.dateOfBirth,'MM/dd/yyyy');
-      editedEmployeeData.dateOfJoining=this.datePipe.transform(editedEmployeeData.dateOfJoining,'MM/dd/yyyy')
-      editedEmployeeData.deleted=this.oe.deleted;
-      editedEmployeeData.department=this.oe.department;
-      editedEmployeeData.role=this.oe.role;
-      console.log(editedEmployeeData);
-      this.employeeService.updateEmployee(editedEmployeeData).subscribe(
-        (response) => {
-          console.log('Employee updated successfully:', response);
-          this.editForm.patchValue(response);
-
-          this.router.navigate(['/dashboard']);
-        },
-        (error) => {
-          console.error('Error updating employee:', error);
-
-        }
-      );
-    }
-  }
+  
+ 
 
   initializeForm() {
     this.searchForm = new FormGroup({
@@ -303,12 +335,48 @@ export class DashboardComponent implements OnInit {
   //   this.router.navigate(['/edit', employeeId]);
   // }
 
+  onFileSelected(event: any): void {
+    this.selectedFile = event.target.files[0];
+  }
+
+  uploadFile(): void {
+    if (this.selectedFile) {
+      this.employeeService.uploadFile(this.selectedFile).subscribe(
+        response => {
+          console.log(response); 
+          alert("Datas Stored in DB Successfully");
+          this.router.navigate(['/dashboard']);
+        },
+        error => {
+          console.error(error); 
+        }
+      );
+    }
+  }
+
+  downloadExcelFile(): void {
+    this.employeeService.downloadExcelFile().subscribe(
+      data => {
+        const blob = new Blob([data], { type: 'application/vnd.ms-excel' });
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = 'employeesData.xlsx';
+        link.click();
+      },
+      error => {
+        console.error(error); // Handle error response
+      }
+    );
+  }
+
   deleteRecord() {
     console.log(this.deleteId);
 
     this.apiService.deleteEmployee(this.deleteId).subscribe(
       () => {
         console.log("user deleted successfully!!", this.deleteId);
+        this.getAllEmployees();
+
         // Remove the deleted record from searchData
         // this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
       },

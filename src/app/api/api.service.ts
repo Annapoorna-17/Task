@@ -31,6 +31,17 @@ export class EmployeeService {
     const options = this.addAuthorizationHeader();
     return this.http.get<any[]>(`${this.baseUrl}`, options);
   }
+  uploadFile(file: File): Observable<any> {
+    const formData: FormData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post(`${this.baseUrl}/upload`, formData);
+  }
+
+  downloadExcelFile(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/excel`, { responseType: 'blob' });
+  }
+ 
 
   getEmployeeById(id: number): Observable<any> {
     const options = this.addAuthorizationHeader();
