@@ -231,6 +231,7 @@ export class DashboardComponent implements OnInit {
         this.apiService.getEmployeeById(Number(searchTerm)).subscribe(
           (data: any) => {
             this.searchData = [data];
+            this.dataToDisplay=[data];
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -242,6 +243,8 @@ export class DashboardComponent implements OnInit {
         this.apiService.getEmployeeByEmail(searchTerm).subscribe(
           (data: any) => {
             this.searchData = [data];
+            this.dataToDisplay = [data];
+
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -253,6 +256,8 @@ export class DashboardComponent implements OnInit {
         this.apiService.getEmployeeByFirstName(searchTerm).subscribe(
           (data: any) => {
             this.searchData = [data];
+            this.dataToDisplay = [data];
+
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -264,6 +269,8 @@ export class DashboardComponent implements OnInit {
         this.apiService.getEmployeeByLastName(searchTerm).subscribe(
           (data: any) => {
             this.searchData = [data];
+            this.dataToDisplay = [data];
+
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -276,6 +283,8 @@ export class DashboardComponent implements OnInit {
           (data: any) => {
             console.log(data)
             this.searchData = [...data];
+            this.dataToDisplay = [...data];
+
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -286,7 +295,8 @@ export class DashboardComponent implements OnInit {
       case 'Date of Joining':
         this.apiService.findByDateOfJoining(searchTerm).subscribe(
           (data: any) => {
-            this.searchData = [data];
+            this.searchData = [...data];
+            this.dataToDisplay = [...data];
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -310,6 +320,8 @@ export class DashboardComponent implements OnInit {
             this.apiService.findAllByDateOfJoiningBetween(formattedStartDate, formattedEndDate).subscribe(
               (data: any) => {
                 this.searchData = [...data];
+                this.dataToDisplay = [...data];
+
               },
               (error: any) => {
                 console.error('Error fetching data', error);
