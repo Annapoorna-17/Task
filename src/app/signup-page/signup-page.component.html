@@ -69,7 +69,8 @@
 
         <div class="form-group">
           <label class="required-fields" for="photo">Photo:</label>
-          <input type="file" class="form-control" formControlName="photo" (change)="onFileSelected($event)"/>
+          <input type="file" accept="image/*" class="form-control" formControlName="photo" (change)="onFileSelected($event)"/>
+          <img *ngIf="photoPreview" [src]="photoPreview" alt="Employee Photo" style="max-height: 100px; width: auto; border-radius: 5px; border: 1px solid #ccc; padding:5px;" >
           <div *ngIf="signupForm.get('photo')!.hasError('required') && signupForm.get('photo')!.touched" class="alert alert-danger mt-1">
             Photo is required.
           </div>

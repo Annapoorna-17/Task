@@ -5,6 +5,7 @@ import { EmployeeService } from '../api/api.service';
 import { AuthenticationService } from '../api/auth.service';
 import { Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-signup-page',
@@ -15,6 +16,7 @@ export class SignupPageComponent implements OnInit {
   signupForm!: FormGroup;
   departments!: Department[];
   photo!: String;
+  photoPreview: SafeUrl | null = null; 
   selectedDepartment: Department ={departmentId:0,departmentName:""};
 
 
@@ -23,7 +25,9 @@ export class SignupPageComponent implements OnInit {
     private employeeService: EmployeeService,
     private authService: AuthenticationService,
     private router: Router,
-    private datePipe: DatePipe
+    private datePipe: DatePipe,
+    private sanitizer: DomSanitizer
+
   ) {}
 
   ngOnInit() {
@@ -64,6 +68,11 @@ export class SignupPageComponent implements OnInit {
           // Ensure that base64String is a string before using replace
           if (typeof base64String === 'string') {
             this.photo = base64String.replace(/^data:image\/[a-z]+;base64,/, '');
+            this.photoPreview = this.sanitizer.bypassSecurityTrustUrl(`data:image/png;base64,${this.photo}`);
+
+            fileInput.value = '';
+            this.signupForm.get('photo')?.patchValue(this.photo);
+
           } else {
             console.error('Invalid base64 string');
             alert('Error converting photo to base64');
@@ -75,6 +84,36 @@ export class SignupPageComponent implements OnInit {
         }
       );
     }
+  }
+  getPhotoUrl(photo: string | File): SafeUrl {
+    if (!photo) {
+      return this.sanitizer.bypassSecurityTrustUrl('../../assets/images/stixis.png');
+    }
+    if (photo instanceof File) {
+      // Handle the case where photo is a File object (e.g., read as base64)
+      const reader = new FileReader();
+      reader.readAsDataURL(photo);
+
+      reader.onload = () => {
+        const base64Image = reader.result as string;
+        const dataUrl = `data:image/png;base64,${base64Image}`;
+        // console.log('Base64 Image:', base64Image);
+        // console.log('Data URL:', dataUrl);
+        return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
+      };
+
+      // Return an initial value or handle asynchronous loading
+      return 'loading...';
+    } else if (typeof photo === 'string') {
+      // Handle the case where photo is already a base64-encoded string
+      const dataUrl = `data:image/png;base64,${photo}`;
+      // console.log('Base64 Image:', photo);
+      // console.log('Data URL:', dataUrl);
+      return this.sanitizer.bypassSecurityTrustUrl(dataUrl);
+    }
+
+    // Return a default image URL or handle other cases
+    return this.sanitizer.bypassSecurityTrustUrl('../../assets/images/stixis.png');
   }
 
  onSubmit(signup: any) {

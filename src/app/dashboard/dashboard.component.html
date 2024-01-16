@@ -20,7 +20,10 @@
             <span> - </span>
             <input type="date" [(ngModel)]="searchForm.value.endDate" placeholder="End Date" class="mb-0">
           </div>
-          <input type="text" [(ngModel)]="searchForm.value.searchTerm" class="form-control mb-0" *ngIf="selectedOption !== 'Date Range'" placeholder="Enter search term">
+          <div *ngIf="selectedOption==='Date of Joining'">
+            <input type="date" [(ngModel)]="searchForm.value.date" placeholder="Date of Joining" class="mb-0">
+          </div>
+          <input type="text" [(ngModel)]="searchForm.value.searchTerm" class="form-control mb-0" *ngIf="selectedOption !== 'Date Range' && selectedOption !=='Date of Joining'" placeholder="Enter search term">
         </div>
         <div class="col-2">
           <button class="rounded" (click)="submitSearch()">Submit</button>
@@ -57,7 +60,7 @@
           <td>{{ item.firstName }}</td>
           <td>{{ item.lastName }}</td>
           <td>{{ item.email }}</td>
-          <td>{{ item.mobileNumber | number }}</td>
+          <td>{{ item.mobileNumber  }}</td>
           <td> <img *ngIf="item.photo" [src]="getPhotoUrl(item.photo)" alt="Employee Photo" style="max-width: 50px; max-height: 50px;">
           </td>
           <td>{{ item.department?.departmentName }}</td>
@@ -265,7 +268,7 @@
                 
                   <!-- <button class="btn btn-primary ">Upload new image</button> -->
 
-                  <input class="form-control form-control-lg mb-2" id="formFileLg" type="file" (change)="onFileChange($event)">
+                  <input class="form-control form-control-lg mb-2" id="formFileLg" accept="image/*" type="file" (change)="onFileChange($event)">
                  
                   <img *ngIf="editForm.get('photo')" [src]="getPhotoUrl(editForm.get('photo')?.value)" alt="Employee Photo" style="max-height: 100px; width: auto; border-radius: 5px; border: 1px solid #ccc; padding:5px;" >
                  

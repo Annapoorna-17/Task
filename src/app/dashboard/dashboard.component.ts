@@ -4,7 +4,7 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { Department, Employee, Role } from '../exports/constants';
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { timeInterval, timeout } from 'rxjs';
 
 @Component({
@@ -108,7 +108,8 @@ export class DashboardComponent implements OnInit {
   searchForm: FormGroup = new FormGroup({
     searchTerm: new FormControl('', Validators.required),
     startDate: new FormControl(''),
-    endDate: new FormControl('')
+    endDate: new FormControl(''),
+    date:new FormControl('')
   });
   searchData: Employee[] = [];
   currentPage: number = 1;
@@ -214,7 +215,8 @@ export class DashboardComponent implements OnInit {
     this.searchForm = new FormGroup({
       searchTerm: new FormControl('', Validators.required),
       startDate: new FormControl(''),
-      endDate: new FormControl('')
+      endDate: new FormControl(''),
+      date:new FormControl('')
     });
   }
 
@@ -223,7 +225,8 @@ export class DashboardComponent implements OnInit {
     console.log(formData);
     const searchTerm = this.selectedOption === 'Date Range'
       ? `${formData.startDate} - ${formData.endDate}`
-      : formData.searchTerm;
+      : this.selectedOption==='Date of Joining' ? formData.date : formData.searchTerm;
+
 
     // Call the API service based on the selected option and search term
     switch (this.selectedOption) {
@@ -293,7 +296,14 @@ export class DashboardComponent implements OnInit {
         break;
 
       case 'Date of Joining':
-        this.apiService.findByDateOfJoining(searchTerm).subscribe(
+        const date= formData.date;
+        console.log(date);
+        if(date){
+          const formattedDate=this.datePipe.transform(date,'yyyy-MM-dd');
+          console.log(formattedDate);
+        
+        if(formattedDate){
+        this.apiService.findByDateOfJoining(formattedDate).subscribe(
           (data: any) => {
             this.searchData = [...data];
             this.dataToDisplay = [...data];
@@ -301,7 +311,8 @@ export class DashboardComponent implements OnInit {
           (error: any) => {
             console.error('Error fetching data', error);
           }
-        );
+        );}
+        }
         break;
 
       case 'Date Range':
@@ -356,7 +367,7 @@ export class DashboardComponent implements OnInit {
       this.employeeService.uploadFile(this.selectedFile).subscribe(
         response => {
           console.log(response); 
-          alert("Datas Stored in DB Successfully");
+          alert("Data Stored in DB Successfully");
           this.router.navigate(['/dashboard']);
         },
         error => {
@@ -388,7 +399,7 @@ export class DashboardComponent implements OnInit {
       () => {
         console.log("user deleted successfully!!", this.deleteId);
         this.getAllEmployees();
-
+        this.router.navigate(['/dashboard']);
         // Remove the deleted record from searchData
         // this.searchData = this.searchData.filter((employee) => employee.employeeId !== employeeId);
       },
