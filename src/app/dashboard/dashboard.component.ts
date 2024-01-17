@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { DatePipe, formatDate } from '@angular/common';
 import { timeInterval, timeout } from 'rxjs';
+import { AuthenticationService } from '../api/auth.service'; // Assuming you have an authentication service
 
 @Component({
   selector: 'app-dashboard',
@@ -17,6 +18,7 @@ export class DashboardComponent implements OnInit {
   employees: Employee[] = [];
   dataToDisplay: Employee[] = [];
   editForm!: FormGroup;
+  addForm!: FormGroup;
   departments: Department[] = [];
   deptId: number | undefined = 0;
   updatePhoto!: String;
@@ -95,6 +97,29 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  onAddSubmit(){
+    console.log(this.addForm.value);
+    if(this.addForm.valid){
+      const addEmployeeData: Employee = this.addForm.value;
+      addEmployeeData.dateOfBirth=this.datePipe.transform(addEmployeeData.dateOfBirth,'MM/dd/yyyy');
+      addEmployeeData.dateOfJoining=this.datePipe.transform(addEmployeeData.dateOfJoining,'MM/dd/yyyy');
+      addEmployeeData.department = this.departments.find(dept =>
+        dept.departmentId === (this.addForm.get('department')?.value ?? null)
+      ) ?? null;  
+      console.log(addEmployeeData);
+      this.apiService.addEmployee(addEmployeeData).subscribe((data)=>{
+        console.log(data);
+        console.log("Employee added successfully!!");
+        this.getAllEmployees();
+
+      },
+      (error)=>{
+        console.error('Error Adding employee:', error);
+      })
+    }
+
+  }
+
   searchOptions: string[] = [
     'Employee ID',
     'Email',
@@ -116,6 +141,7 @@ export class DashboardComponent implements OnInit {
   itemsPerPage: number = 10;
   // this.dataToDisplay.length>10? 5:10
   constructor(private apiService: EmployeeService,
+    private authService: AuthenticationService,
     private router: Router,
     private sanitizer: DomSanitizer,
     private datePipe: DatePipe,
@@ -133,6 +159,29 @@ export class DashboardComponent implements OnInit {
             if (typeof base64String === 'string') {
               this.updatePhoto = base64String.replace(/^data:image\/[a-z]+;base64,/, '');
               this.editForm.get('photo')?.patchValue(this.updatePhoto);
+            } else {
+              console.error('Invalid base64 string');
+              alert('Error converting photo to base64');
+            }
+          },
+          (error) => {
+            console.error('Error converting photo to base64:', error);
+            alert('Error converting photo to base64');
+          }
+        );
+      }
+    }  
+    onAddFileChange(event: any) {
+      const fileInput = event.target;
+  
+      if (fileInput.files && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        this.getBase64(file).then(
+          (base64String) => {
+            // Ensure that base64String is a string before using replace
+            if (typeof base64String === 'string') {
+              this.updatePhoto = base64String.replace(/^data:image\/[a-z]+;base64,/, '');
+              this.addForm.get('photo')?.patchValue(this.updatePhoto);
             } else {
               console.error('Invalid base64 string');
               alert('Error converting photo to base64');
@@ -186,6 +235,18 @@ export class DashboardComponent implements OnInit {
   createForm() {
     this.editForm = this.fb.group({
       employeeId: [{ value: null, disabled: true }, Validators.required],
+      firstName: [null, Validators.required],
+      lastName: [null, Validators.required],
+      email: [null, [Validators.required, Validators.email]],
+      password: [null, Validators.required],
+      mobileNumber: [null, Validators.required],
+      dateOfBirth: [null],
+      dateOfJoining: [null],
+      photo: [null],
+      department: [null, Validators.required],
+    });
+
+    this.addForm = this.fb.group({
       firstName: [null, Validators.required],
       lastName: [null, Validators.required],
       email: [null, [Validators.required, Validators.email]],
@@ -354,6 +415,28 @@ export class DashboardComponent implements OnInit {
     }
     this.dataToDisplay = this.searchData;
   }
+  sortKey: string | null = null;
+  reverse: boolean = false;
+
+  sort(key: string) {
+    // If the same key is clicked, reverse the order; otherwise, set the key and order as ascending
+    this.reverse = key === this.sortKey ? !this.reverse : false;
+    this.sortKey = key;
+
+    // Perform sorting based on the selected key and order
+    this.dataToDisplay.sort((a, b) => {
+      const aValue = a[key] as string | number;
+      const bValue = b[key] as string | number;
+
+      if (aValue < bValue) {
+        return this.reverse ? 1 : -1;
+      } else if (aValue > bValue) {
+        return this.reverse ? -1 : 1;
+      } else {
+        return 0;
+      }
+    });
+  }
   // editEmployee(employeeId: number) {
   //   this.router.navigate(['/edit', employeeId]);
   // }
@@ -418,5 +501,24 @@ export class DashboardComponent implements OnInit {
   onPageChange(page: number) {
     // Handle page change
     this.currentPage = page;
+
   }
+
+  navigateToEmployeeList() {
+    this.employeeService.getAllEmployees().subscribe((employeeData:Employee[])=>{
+  this.dataToDisplay=employeeData;    }, (error) => {
+     console.error('Error fetching employee data:', error);
+ })
+ }
+
+  logout() {
+    this.authService.logout().subscribe(
+        () => {
+          this.router.navigate(['/login'])
+        },
+        (error) => {
+            console.error('Logout error:', error);
+        }
+    );
+}
 }

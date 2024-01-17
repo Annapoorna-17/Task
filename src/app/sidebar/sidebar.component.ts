@@ -24,6 +24,7 @@ export class SidebarComponent {
     })
     }
 
+
     logout() {
         this.authService.logout().subscribe(
             () => {
@@ -34,4 +35,4 @@ export class SidebarComponent {
             }
         );
     }
-}
+ }

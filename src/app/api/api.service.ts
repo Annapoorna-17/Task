@@ -15,6 +15,9 @@ export class EmployeeService {
 
   constructor(private http: HttpClient, private authService: AuthenticationService) {}
 
+  addEmployee(employee:Employee):Observable<any>{
+    return this.http.post(`${this.baseUrl}/addEmployee`,employee);
+  }
   getDepartments(): Observable<Department[]> {
     return this.http.get<Department[]>(`${this.deptUrl}`);
   }

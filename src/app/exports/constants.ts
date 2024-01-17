@@ -1,4 +1,4 @@
-export interface Employee{
+export interface Employee extends Record<string, any>{ 
     employeeId:number,
     firstName:String,
     lastName:String,

@@ -1,4 +1,30 @@
 
+
+.sidebar {
+  height: 100%;
+  background-color: #343a40; 
+  color: white;
+  padding: 15px;
+  padding-left: 1.5rem;
+
+  > ul{
+    list-style: none;
+    > li{
+      > a{ padding: 0.3rem 0rem;
+        font-size: 1rem;
+        display: block;
+        text-decoration: none;
+        color: #fff;
+       }
+    }
+  }
+}
+
+.sidebar a:hover{
+  color: #ffc107;
+}
+
+
 /* Set overall layout to flex column */
 :host {
   display: flex;
@@ -30,9 +56,10 @@
 }
 
 /* Style for the employee table */
+.table-wrapper{max-width:99%; overflow-x:auto}
 .employee-table {
   border-collapse: collapse;
-  width: 100%;
+  width: 1200px;
   margin-top: 20px;
 }
 
@@ -53,9 +80,24 @@
   max-height: 50px;
 }
 
+.sort{position: relative;}
+.fa-sort{ position:absolute; top: 50%;
+  right: 5px;
+  transform: translateY(-50%); -webkit-transform: translateY(-50%); -moz-transform: translateY(-50%);}
+
 /* Style for the pagination component */
 app-pagination {
   margin-top: 20px;
+}
+
+.empimg img{
+  transition: transform .2s;
+}
+.empimg img:hover{
+  -ms-transform: scale(3.5); /* IE 9 */
+  -webkit-transform: scale(3.5); /* Safari 3-8 */
+  transform: scale(3.5); 
+  border:1px solid rgba(0,0,0,0.1);
 }
 
 /* Adjustments for responsiveness */
@@ -69,4 +111,19 @@ app-pagination {
   .search-container button {
     width: 100%;
   }
+}
+
+
+
+table.dataTable thead .sorting:after,
+table.dataTable thead .sorting:before,
+table.dataTable thead .sorting_asc:after,
+table.dataTable thead .sorting_asc:before,
+table.dataTable thead .sorting_asc_disabled:after,
+table.dataTable thead .sorting_asc_disabled:before,
+table.dataTable thead .sorting_desc:after,
+table.dataTable thead .sorting_desc:before,
+table.dataTable thead .sorting_desc_disabled:after,
+table.dataTable thead .sorting_desc_disabled:before {
+  bottom: .5em;
 }
