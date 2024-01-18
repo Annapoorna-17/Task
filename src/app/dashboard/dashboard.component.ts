@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { DatePipe, formatDate } from '@angular/common';
 import { timeInterval, timeout } from 'rxjs';
-import { AuthenticationService } from '../api/auth.service'; // Assuming you have an authentication service
+import { AuthenticationService } from '../api/auth.service'; 
 
 @Component({
   selector: 'app-dashboard',
@@ -294,8 +294,14 @@ export class DashboardComponent implements OnInit {
       case 'Employee ID':
         this.apiService.getEmployeeById(Number(searchTerm)).subscribe(
           (data: any) => {
-            this.searchData = [data];
-            this.dataToDisplay=[data];
+            if(data!=null){
+              this.searchData=[data];
+              this.dataToDisplay=[data];
+            }  
+            else{
+              this.searchData=[];
+              this.dataToDisplay=[];
+            }  
           },
           (error: any) => {
             console.error('Error fetching data', error);
@@ -306,8 +312,16 @@ export class DashboardComponent implements OnInit {
       case 'Email':
         this.apiService.getEmployeeByEmail(searchTerm).subscribe(
           (data: any) => {
-            this.searchData = [data];
-            this.dataToDisplay = [data];
+            console.log(data);
+            if(data!=null){
+              this.searchData=[data];
+              this.dataToDisplay=[data];
+            }   
+            else{
+              this.searchData=[];
+              this.dataToDisplay=[];
+
+            }       
 
           },
           (error: any) => {
@@ -319,11 +333,20 @@ export class DashboardComponent implements OnInit {
       case 'First Name':
         this.apiService.getEmployeeByFirstName(searchTerm).subscribe(
           (data: any) => {
-            this.searchData = [data];
-            this.dataToDisplay = [data];
+            console.log(data);
+            if(data!=null){
+              this.searchData=[data];
+              this.dataToDisplay=[data];
+            }  
+            else{
+              this.searchData=[];
+              this.dataToDisplay=[];
+
+            }  
 
           },
           (error: any) => {
+            
             console.error('Error fetching data', error);
           }
         );
@@ -332,8 +355,16 @@ export class DashboardComponent implements OnInit {
       case 'Last Name':
         this.apiService.getEmployeeByLastName(searchTerm).subscribe(
           (data: any) => {
-            this.searchData = [data];
-            this.dataToDisplay = [data];
+            console.log(data);
+            if(data!=null){
+              this.searchData=[data];
+              this.dataToDisplay=[data];
+            }  
+            else{
+              this.searchData=[];
+              this.dataToDisplay=[];
+
+            }  
 
           },
           (error: any) => {
@@ -413,7 +444,11 @@ export class DashboardComponent implements OnInit {
         console.error('Invalid search option');
         break;
     }
-    this.dataToDisplay = this.searchData;
+    if (this.searchData.length > 0) {
+      this.dataToDisplay = this.searchData;
+    } else {
+      this.dataToDisplay = []; // Ensure dataToDisplay is an empty array when no data is found
+    }
   }
   sortKey: string | null = null;
   reverse: boolean = false;

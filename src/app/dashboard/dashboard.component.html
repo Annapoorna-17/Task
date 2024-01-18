@@ -33,10 +33,10 @@
           <div *ngIf="selectedOption==='Date of Joining'">
             <input type="date" [(ngModel)]="searchForm.value.date" placeholder="Date of Joining" class="mb-0">
           </div>
-          <input type="text" [(ngModel)]="searchForm.value.searchTerm" class="form-control mb-0" *ngIf="selectedOption !== 'Date Range' && selectedOption !=='Date of Joining'" placeholder="Enter search term">
+          <input type="text" [(ngModel)]="searchForm.value.searchTerm" class="form-control mb-0" (keyup.enter)="submitSearch()" *ngIf="selectedOption !== 'Date Range' && selectedOption !=='Date of Joining'" placeholder="Enter search term">
         </div>
         <div class="col-2">
-          <button class="rounded" (click)="submitSearch()">Submit</button>
+          <button class="rounded" (keyup.enter)="submitSearch()" (click)="submitSearch()">Submit</button>
         </div>
         <div class="col-3 d-flex justify-content-center align-items-center gap-3">
           <button class="rounded"  data-bs-toggle="modal" data-bs-target="#ImportExcel">Import Excel</button>

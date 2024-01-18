@@ -39,9 +39,30 @@ export class AuthenticationService {
         // Store the token in session storage
         sessionStorage.setItem('token', authResponse.accessToken);
         sessionStorage.setItem('currentUser',authResponse.name);
+        sessionStorage.setItem('refreshToken',authResponse.refreshToken);
         this.isAuthenticatedSubject.next(true);
       })
     );
+  }
+
+  refreshToken():Observable<AuthResponse>{
+    const headers: any = {
+      headers: {
+        'skipTokenInterceptor': 'true',
+        'Authorization': `Bearer ${sessionStorage.getItem('refreshToken')}`
+      }
+    };
+    return this.http.post<any>(`${this.baseUrl}/refreshToken`,{},headers).pipe(
+      tap((response: any) => {
+        const authResponse: AuthResponse = response;
+        // Store the token in session storage
+        sessionStorage.setItem('token', authResponse.accessToken);
+        sessionStorage.setItem('currentUser',authResponse.name);
+        sessionStorage.setItem('refreshToken',authResponse.refreshToken);
+        this.isAuthenticatedSubject.next(true);
+      })
+    );
+
   }
 
   logout(): Observable<any> {
@@ -49,6 +70,7 @@ export class AuthenticationService {
       tap(() => {
         // Clear the token from session storage
         sessionStorage.removeItem('token');
+        sessionStorage.removeItem('refreshToken')
         this.isAuthenticatedSubject.next(false);
       })
     );
