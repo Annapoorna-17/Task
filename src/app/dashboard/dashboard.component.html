@@ -277,6 +277,7 @@
                   <!-- <p>{{deptId}}</p>
                   <p>{{oe.employeeId}}</p> -->
                   <select formControlName="department" class="form-select">
+                    <option value="" disabled>Select department</option>
                     <option *ngFor="let dept of departments" [ngValue]="dept.departmentId">{{ dept.departmentName }}</option>
                   </select>
                   <div *ngIf="editForm.get('department')!.hasError('required') && editForm.get('department')!.touched"
@@ -460,7 +461,8 @@
                 <div class="col-xl-8 col-lg-8 col-md-8 col-12 mb-3">
                   <!-- <p>{{deptId}}</p>
                   <p>{{oe.employeeId}}</p> -->
-                  <select formControlName="department" class="form-select">
+                  <select formControlName="department" class="form-select mb-0">
+                    <option value="" disabled>Select department</option>
                     <option *ngFor="let dept of departments" [ngValue]="dept.departmentId">{{ dept.departmentName }}</option>
                   </select>
                   <div *ngIf="addForm.get('department')!.hasError('required') && addForm.get('department')!.touched"
